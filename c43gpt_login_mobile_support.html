@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>C43GPT_CORE // ACCESS_PORTAL</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-high": "#2a2a2a",
+                    "on-error-container": "#ffdad6",
+                    "on-primary": "#003907",
+                    "on-tertiary": "#003a00",
+                    "primary": "#ebffe2",
+                    "outline-variant": "#3b4b37",
+                    "surface-variant": "#353534",
+                    "surface-container-highest": "#353534",
+                    "on-tertiary-fixed-variant": "#1b5114",
+                    "on-secondary": "#2d3137",
+                    "surface-container": "#201f1f",
+                    "on-primary-fixed": "#002203",
+                    "surface-container-low": "#1c1b1b",
+                    "on-surface": "#e5e2e1",
+                    "on-secondary-fixed": "#181c22",
+                    "on-background": "#e5e2e1",
+                    "primary-fixed-dim": "#00e639",
+                    "on-secondary-fixed-variant": "#43474e",
+                    "on-secondary-container": "#b5b8c1",
+                    "secondary-container": "#454950",
+                    "tertiary-container": "#afed9d",
+                    "tertiary-fixed": "#b5f3a2",
+                    "on-tertiary-fixed": "#002200",
+                    "secondary-fixed": "#dfe2eb",
+                    "primary-container": "#00ff41",
+                    "on-surface-variant": "#b9ccb2",
+                    "error-container": "#93000a",
+                    "inverse-surface": "#e5e2e1",
+                    "on-tertiary-container": "#366d2c",
+                    "secondary": "#c3c6cf",
+                    "inverse-on-surface": "#313030",
+                    "tertiary": "#edffe2",
+                    "background": "#131313",
+                    "on-error": "#690005",
+                    "surface": "#131313",
+                    "primary-fixed": "#72ff70",
+                    "surface-container-lowest": "#0e0e0e",
+                    "on-primary-container": "#007117",
+                    "inverse-primary": "#006e16",
+                    "on-primary-fixed-variant": "#00530e",
+                    "secondary-fixed-dim": "#c3c6cf",
+                    "error": "#ffb4ab",
+                    "surface-bright": "#3a3939",
+                    "outline": "#84967e",
+                    "tertiary-fixed-dim": "#99d688",
+                    "surface-tint": "#00e639",
+                    "surface-dim": "#131313"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "margin-mobile": "16px",
+                    "margin-desktop": "40px",
+                    "container-max": "1280px",
+                    "unit": "4px",
+                    "gutter": "16px"
+            },
+            "fontFamily": {
+                    "headline-lg-mobile": ["Space Grotesk", "sans-serif"],
+                    "body-md": ["Inter", "sans-serif"],
+                    "headline-lg": ["Space Grotesk", "sans-serif"],
+                    "code-sm": ["JetBrains Mono", "monospace"],
+                    "headline-md": ["Space Grotesk", "sans-serif"],
+                    "label-caps": ["JetBrains Mono", "monospace"],
+                    "body-lg": ["Inter", "sans-serif"]
+            },
+            "fontSize": {
+                    "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "headline-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "code-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                    "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #050505;
+            background-image: radial-gradient(circle at 50% 50%, #003B00 0%, transparent 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            background-size: 20px 20px;
+            background-image: linear-gradient(to right, rgba(0, 59, 0, 0.1) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(0, 59, 0, 0.1) 1px, transparent 1px);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .glow-border {
+            box-shadow: 0 0 8px rgba(0, 255, 65, 0.2);
+            transition: box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .glow-border:focus-within {
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.4);
+            border-color: #00FF41 !important;
+        }
+
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 255, 65, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            pointer-events: none;
+            animation: scanline 8s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(-100vh); }
+            100% { transform: translateY(100vh); }
+        }
+
+        .blinking-cursor::after {
+            content: '_';
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            from, to { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #003B00;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00FF41;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen text-on-surface font-body-md selection:bg-primary-container selection:text-on-primary-container">
+<div class="grid-overlay"></div>
+<div class="scanline"></div>
+<!-- Top Navigation Placeholder (Hidden for transactional flow) -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-center items-center px-margin-mobile h-24">
+<div class="flex flex-col items-center">
+<span class="text-headline-md font-headline-md font-bold tracking-tighter text-primary-fixed-dim">C43GPT</span>
+<span class="text-label-caps font-label-caps text-primary/40 -mt-1 tracking-[0.3em]">CORE_SYSTEM_INTERFACE</span>
+</div>
+</header>
+<main class="flex-grow flex flex-col items-center justify-center px-margin-mobile pt-24 pb-12 w-full max-w-md mx-auto">
+<!-- Login Terminal Container -->
+<div class="w-full bg-surface-container-lowest border border-outline-variant/30 rounded-none p-6 relative overflow-hidden">
+<!-- Terminal Header Decoration -->
+<div class="flex justify-between items-center mb-8 border-b border-outline-variant/20 pb-2">
+<div class="flex gap-1.5">
+<div class="w-2 h-2 rounded-full bg-error/50"></div>
+<div class="w-2 h-2 rounded-full bg-primary/20"></div>
+<div class="w-2 h-2 rounded-full bg-primary/20"></div>
+</div>
+<div class="text-label-caps font-label-caps text-on-surface-variant/60 text-[10px]">AUTH_NODE: 0xCC43</div>
+</div>
+<h1 class="text-headline-md font-headline-md text-primary-fixed-dim mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">terminal</span>
+                SECURE_LOGIN
+            </h1>
+<form class="space-y-6" id="login-form">
+<!-- Username Field -->
+<div class="space-y-2 group">
+<label class="text-label-caps font-label-caps text-on-surface-variant block ml-1" for="username">USER_ID</label>
+<div class="relative flex items-center bg-surface-container border border-outline-variant/50 glow-border group-focus-within:border-primary-container">
+<span class="pl-4 text-primary font-code-sm">&gt;</span>
+<input class="w-full bg-transparent border-none text-primary font-code-sm placeholder:text-on-surface-variant/30 focus:ring-0 py-3" id="username" name="username" placeholder="ENTER_UID" required="" type="text"/>
+</div>
+</div>
+<!-- Password Field -->
+<div class="space-y-2 group">
+<label class="text-label-caps font-label-caps text-on-surface-variant block ml-1" for="password">ACCESS_KEY</label>
+<div class="relative flex items-center bg-surface-container border border-outline-variant/50 glow-border group-focus-within:border-primary-container">
+<span class="pl-4 text-primary font-code-sm">&gt;</span>
+<input class="w-full bg-transparent border-none text-primary font-code-sm placeholder:text-on-surface-variant/30 focus:ring-0 py-3" id="password" name="password" placeholder="••••••••" required="" type="password"/>
+<button class="px-4 text-on-surface-variant hover:text-primary transition-colors" id="toggle-password" type="button">
+<span class="material-symbols-outlined text-[20px]" id="password-icon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Action Button -->
+<button class="w-full bg-primary-container text-on-primary-container py-4 font-label-caps text-label-caps hover:bg-primary-fixed-dim transition-all active:scale-[0.98] flex justify-center items-center gap-2 group" type="submit">
+                    INITIATE_HANDSHAKE
+                    <span class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</button>
+<!-- Helper Links -->
+<div class="flex justify-between items-center pt-2">
+<a class="text-label-caps font-label-caps text-on-surface-variant/60 hover:text-primary transition-colors text-[10px]" href="#">RECOVER_KEY</a>
+<a class="text-label-caps font-label-caps text-on-surface-variant/60 hover:text-primary transition-colors text-[10px]" href="#">REQUEST_ACCESS</a>
+</div><div class="flex flex-col items-center gap-2 pt-4 border-t border-outline-variant/10">
+<span class="text-label-caps font-label-caps text-on-surface-variant/40 text-[9px]">SUPPORT_CHANNELS</span>
+<div class="flex justify-center gap-6">
+<a class="text-label-caps font-label-caps text-on-surface-variant/60 hover:text-primary transition-colors text-[10px]" href="https://t.me/C43TEAM1" target="_blank">TELEGRAM</a>
+<a class="text-label-caps font-label-caps text-on-surface-variant/60 hover:text-primary transition-colors text-[10px]" href="mailto:shreyashc4433@gmail.com">EMAIL_DISPATCH</a>
+</div>
+</div>
+</form>
+</div>
+<!-- System Log Section -->
+<section class="w-full mt-10">
+<div class="flex items-center gap-2 mb-3">
+<span class="w-2 h-2 rounded-full bg-primary-fixed-dim animate-pulse"></span>
+<h2 class="text-label-caps font-label-caps text-primary/80">SYSTEM_LOG</h2>
+</div>
+<div class="bg-surface-container-lowest/50 border border-outline-variant/20 p-4 font-code-sm text-[12px] h-32 overflow-y-auto space-y-1" id="log-console">
+<div class="text-on-surface-variant/60 flex gap-2">
+<span class="text-primary/40">[08:42:11]</span>
+<span>System initialized. Node 43 online.</span>
+</div>
+<div class="text-on-surface-variant/60 flex gap-2">
+<span class="text-primary/40">[08:42:15]</span>
+<span>Establishing encrypted tunnel... DONE</span>
+</div>
+<div class="text-error/60 flex gap-2">
+<span class="text-error/40">[08:43:02]</span>
+<span>Unauthorized attempt from 192.168.1.XX</span>
+</div>
+<div class="text-on-surface-variant/60 flex gap-2">
+<span class="text-primary/40">[09:01:44]</span>
+<span class="blinking-cursor">Waiting for input</span>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer Segment -->
+<footer class="w-full py-8 px-margin-mobile flex flex-col items-center gap-4 opacity-50">
+<div class="text-label-caps font-label-caps text-on-surface-variant text-[10px] tracking-widest">
+            © 2024 C43GPT_CORE // ENCRYPTED_CHANNEL
+        </div>
+<div class="flex gap-6">
+<a class="text-label-caps font-label-caps text-on-surface-variant hover:text-primary text-[10px]" href="#">PROTOCOL_DOCS</a>
+<a class="text-label-caps font-label-caps text-on-surface-variant hover:text-primary text-[10px]" href="#">API_STATUS</a>
+</div>
+</footer>
+<script>
+        // Password Visibility Toggle
+        const passwordInput = document.getElementById('password');
+        const toggleBtn = document.getElementById('toggle-password');
+        const icon = document.getElementById('password-icon');
+
+        toggleBtn.addEventListener('click', () => {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            icon.textContent = type === 'password' ? 'visibility' : 'visibility_off';
+        });
+
+        // Interactive Log Simulation
+        const logConsole = document.getElementById('log-console');
+        const loginForm = document.getElementById('login-form');
+
+        function addLogEntry(message, type = 'info') {
+            const entry = document.createElement('div');
+            const now = new Date();
+            const timeStr = `[${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}]`;
+            
+            entry.className = `flex gap-2 ${type === 'error' ? 'text-error/60' : 'text-on-surface-variant/60'}`;
+            
+            const timeSpan = document.createElement('span');
+            timeSpan.className = type === 'error' ? 'text-error/40' : 'text-primary/40';
+            timeSpan.textContent = timeStr;
+            
+            const msgSpan = document.createElement('span');
+            msgSpan.textContent = message;
+            
+            entry.appendChild(timeSpan);
+            entry.appendChild(msgSpan);
+            
+            // Remove the previous cursor line
+            const oldCursor = logConsole.querySelector('.blinking-cursor');
+            if (oldCursor) oldCursor.classList.remove('blinking-cursor');
+
+            logConsole.appendChild(entry);
+            
+            // Add a new cursor line if not logging a specific event
+            if (type !== 'success') {
+                const cursorEntry = document.createElement('div');
+                cursorEntry.className = 'text-on-surface-variant/60 flex gap-2';
+                cursorEntry.innerHTML = `<span class="text-primary/40">${timeStr}</span><span class="blinking-cursor">Waiting for input</span>`;
+                logConsole.appendChild(cursorEntry);
+            }
+
+            logConsole.scrollTop = logConsole.scrollHeight;
+        }
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const user = document.getElementById('username').value;
+            addLogEntry(`Attempting login for: ${user}...`);
+            
+            // Simulate processing
+            setTimeout(() => {
+                addLogEntry(`Validating checksum... OK`, 'info');
+                setTimeout(() => {
+                    addLogEntry(`Access Denied: Invalid credentials.`, 'error');
+                }, 800);
+            }, 600);
+        });
+    </script>
+</body></html>

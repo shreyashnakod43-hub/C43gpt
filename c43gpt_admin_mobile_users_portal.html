@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>C43GPT | USER_DATABASE_V1.3</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --primary-glow: rgba(0, 255, 65, 0.2);
+            --neon-green: #00FF41;
+        }
+
+        body {
+            background-color: #050505;
+            color: #e5e2e1;
+            font-family: 'Space Grotesk', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .grid-overlay {
+            background-image: linear-gradient(rgba(0, 59, 0, 0.05) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 59, 0, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+            pointer-events: none;
+        }
+
+        .crt-scanline {
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%),
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.02));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .neon-border {
+            border: 1px solid rgba(0, 255, 65, 0.3);
+            box-shadow: 0 0 8px var(--primary-glow);
+        }
+
+        .segmented-progress {
+            display: flex;
+            gap: 2px;
+        }
+        .segment {
+            height: 8px;
+            width: 4px;
+            background: #1A1A1A;
+        }
+        .segment.active {
+            background: var(--neon-green);
+            box-shadow: 0 0 5px var(--neon-green);
+        }
+
+        .terminal-cursor {
+            display: inline-block;
+            width: 8px;
+            height: 1.2em;
+            background-color: var(--neon-green);
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            from, to { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #003B00;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00FF41;
+        }
+    </style>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary": "#edffe2",
+                    "on-secondary-fixed": "#181c22",
+                    "tertiary-fixed-dim": "#99d688",
+                    "primary-container": "#00ff41",
+                    "on-tertiary-fixed": "#002200",
+                    "on-tertiary-container": "#366d2c",
+                    "on-error-container": "#ffdad6",
+                    "surface-container-highest": "#353534",
+                    "outline": "#84967e",
+                    "on-tertiary": "#003a00",
+                    "on-primary-fixed": "#002203",
+                    "on-background": "#e5e2e1",
+                    "secondary-fixed-dim": "#c3c6cf",
+                    "primary-fixed": "#72ff70",
+                    "on-primary-container": "#007117",
+                    "inverse-surface": "#e5e2e1",
+                    "inverse-primary": "#006e16",
+                    "on-primary-fixed-variant": "#00530e",
+                    "error-container": "#93000a",
+                    "surface-container-high": "#2a2a2a",
+                    "on-secondary-fixed-variant": "#43474e",
+                    "primary": "#ebffe2",
+                    "tertiary-container": "#afed9d",
+                    "surface-dim": "#131313",
+                    "primary-fixed-dim": "#00e639",
+                    "on-surface-variant": "#b9ccb2",
+                    "on-error": "#690005",
+                    "on-surface": "#e5e2e1",
+                    "on-secondary": "#2d3137",
+                    "error": "#ffb4ab",
+                    "surface-container-lowest": "#0e0e0e",
+                    "surface-container-low": "#1c1b1b",
+                    "surface-tint": "#00e639",
+                    "inverse-on-surface": "#313030",
+                    "secondary-fixed": "#dfe2eb",
+                    "surface-variant": "#353534",
+                    "on-tertiary-fixed-variant": "#1b5114",
+                    "background": "#131313",
+                    "secondary-container": "#454950",
+                    "on-primary": "#003907",
+                    "outline-variant": "#3b4b37",
+                    "on-secondary-container": "#b5b8c1",
+                    "surface-bright": "#3a3939",
+                    "secondary": "#c3c6cf",
+                    "tertiary-fixed": "#b5f3a2",
+                    "surface-container": "#201f1f",
+                    "surface": "#131313"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "gutter": "16px",
+                    "unit": "4px",
+                    "margin-mobile": "16px",
+                    "container-max": "1280px",
+                    "margin-desktop": "40px"
+            },
+            "fontFamily": {
+                    "headline-lg": ["Space Grotesk"],
+                    "body-lg": ["Geist"],
+                    "body-md": ["Geist"],
+                    "label-caps": ["JetBrains Mono"],
+                    "headline-lg-mobile": ["Space Grotesk"],
+                    "code-sm": ["JetBrains Mono"],
+                    "headline-md": ["Space Grotesk"]
+            },
+            "fontSize": {
+                    "headline-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                    "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "code-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface">
+<!-- Ambient Grid Overlay -->
+<div class="fixed inset-0 grid-overlay z-0 opacity-20"></div>
+<div class="fixed inset-0 crt-scanline z-10 pointer-events-none opacity-10"></div>
+<!-- Top AppBar Component -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile h-14 border-b border-outline-variant/30 bg-background/80 backdrop-blur-md">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="menu">menu</span>
+<h1 class="text-headline-md font-bold tracking-tighter text-primary dark:text-primary-fixed-dim">C43GPT</h1>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary" data-icon="terminal">terminal</span>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="relative z-20 pt-16 pb-24 px-margin-mobile max-w-container-max mx-auto">
+<!-- Header Section -->
+<section class="mb-6">
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="text-label-caps font-label-caps text-on-surface-variant">DIRECTORY_ACCESS</span>
+<span class="text-label-caps font-label-caps text-primary">v1.3.0_STABLE</span>
+</div>
+<h2 class="text-headline-lg-mobile font-headline-lg-mobile text-primary-fixed-dim uppercase tracking-tighter">USER_DATABASE_V1.3<span class="terminal-cursor ml-1"></span></h2>
+</div>
+<!-- CLI-style Search Bar -->
+<div class="mt-6 relative">
+<span class="absolute left-4 top-1/2 -translate-y-1/2 text-primary font-bold">&gt;</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant/50 text-on-surface py-3 pl-10 pr-4 rounded-none focus:outline-none focus:border-primary transition-colors text-code-sm font-code-sm" placeholder="FILTER_NODES_BY_ID..." type="text"/>
+</div>
+</section>
+<!-- System Capacity Summary (Bento-lite) -->
+<section class="grid grid-cols-2 gap-4 mb-8">
+<!-- Total Users -->
+<div class="bg-surface-container-low p-4 border border-outline-variant/20 neon-border flex flex-col justify-between">
+<div>
+<p class="text-label-caps font-label-caps text-on-surface-variant mb-1">TOTAL_NODES</p>
+<p class="text-headline-md font-bold text-primary">12,482</p>
+</div>
+<div class="mt-4 flex items-end h-8 gap-0.5">
+<div class="w-full h-2 bg-primary/20 relative overflow-hidden">
+<div class="absolute inset-0 bg-primary w-3/4"></div>
+</div>
+</div>
+</div>
+<!-- Active Sessions -->
+<div class="bg-surface-container-low p-4 border border-outline-variant/20 flex flex-col justify-between">
+<div>
+<p class="text-label-caps font-label-caps text-on-surface-variant mb-1">ACTIVE_SESSIONS</p>
+<p class="text-headline-md font-bold text-primary">492</p>
+</div>
+<div class="mt-4 segmented-progress">
+<div class="segment active"></div>
+<div class="segment active"></div>
+<div class="segment active"></div>
+<div class="segment active"></div>
+<div class="segment"></div>
+<div class="segment"></div>
+<div class="segment"></div>
+<div class="segment"></div>
+</div>
+</div>
+</section>
+<!-- Flagged Activity Section -->
+<section class="mb-8">
+<h3 class="text-label-caps font-label-caps text-on-surface-variant mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-error text-[16px]" data-icon="report">report</span> 
+                RECENT_FLAGS
+            </h3>
+<div class="bg-surface-container-lowest border-l-2 border-error p-3 space-y-2">
+<div class="flex justify-between items-start border-b border-outline-variant/20 pb-2">
+<span class="text-code-sm font-code-sm text-error">UNAUTHORIZED_AUTH_ATTEMPT</span>
+<span class="text-label-caps font-label-caps text-on-surface-variant opacity-50">2M_AGO</span>
+</div>
+<p class="text-code-sm font-code-sm text-on-surface-variant">NODE: <span class="text-on-surface">IP_192.168.0.X</span> | ACTION: <span class="text-error">BRUTE_FORCE_BLOCK</span></p>
+</div>
+</section>
+<!-- Users List -->
+<section class="space-y-4">
+<h3 class="text-label-caps font-label-caps text-on-surface-variant flex justify-between">
+<span>NODE_REGISTRY</span>
+<span class="text-primary">LIVE_FEED</span>
+</h3>
+<!-- User Item 1 -->
+<div class="bg-surface-container-lowest border border-outline-variant/30 p-4 transition-colors hover:border-primary/50 group">
+<div class="flex justify-between items-start mb-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-primary/10 border border-primary/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary" data-icon="person">person</span>
+</div>
+<div>
+<p class="text-code-sm font-bold text-on-surface tracking-wider">ROOT_USER_01</p>
+<p class="text-label-caps text-[10px] text-on-surface-variant">LVL 99 ADMIN</p>
+</div>
+</div>
+<span class="px-2 py-1 bg-primary/20 text-primary text-[10px] font-label-caps border border-primary/30">ACTIVE</span>
+</div>
+<div class="flex justify-between items-center mt-4 pt-4 border-t border-outline-variant/10">
+<span class="text-label-caps text-on-surface-variant text-[10px]">LAST_SYNC: 12:44:02</span>
+<button class="bg-transparent border border-primary text-primary px-4 py-1 text-label-caps font-bold hover:bg-primary hover:text-background transition-all active:scale-95">TERMINATE</button>
+</div>
+</div>
+<!-- User Item 2 -->
+<div class="bg-surface-container-lowest border border-outline-variant/30 p-4 group">
+<div class="flex justify-between items-start mb-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-error/10 border border-error/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-error" data-icon="lock_open">lock_open</span>
+</div>
+<div>
+<p class="text-code-sm font-bold text-on-surface tracking-wider">GHOST_88</p>
+<p class="text-label-caps text-[10px] text-on-surface-variant">LVL 01 USER</p>
+</div>
+</div>
+<span class="px-2 py-1 bg-error/20 text-error text-[10px] font-label-caps border border-error/30">FLAGGED</span>
+</div>
+<div class="flex justify-between items-center mt-4 pt-4 border-t border-outline-variant/10">
+<span class="text-label-caps text-on-surface-variant text-[10px]">RESTRICTION_ID: #FF04</span>
+<button class="bg-primary text-background px-4 py-1 text-label-caps font-bold hover:shadow-[0_0_8px_#00FF41] transition-all active:scale-95">RE-AUTH</button>
+</div>
+</div>
+<!-- User Item 3 -->
+<div class="bg-surface-container-lowest border border-outline-variant/30 p-4 group opacity-60">
+<div class="flex justify-between items-start mb-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-surface-container-highest border border-outline-variant/50 flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="block">block</span>
+</div>
+<div>
+<p class="text-code-sm font-bold text-on-surface tracking-wider">NEON_VOID</p>
+<p class="text-label-caps text-[10px] text-on-surface-variant">LVL 05 USER</p>
+</div>
+</div>
+<span class="px-2 py-1 bg-surface-container-high text-on-surface-variant text-[10px] font-label-caps border border-outline-variant/30">REVOKED</span>
+</div>
+<div class="flex justify-between items-center mt-4 pt-4 border-t border-outline-variant/10">
+<span class="text-label-caps text-on-surface-variant text-[10px]">BLACKED_OUT</span>
+<button class="bg-transparent border border-on-surface-variant text-on-surface-variant px-4 py-1 text-label-caps font-bold cursor-not-allowed">RESTORE</button>
+</div>
+</div>
+<!-- User Item 4 -->
+<div class="bg-surface-container-lowest border border-outline-variant/30 p-4 transition-colors hover:border-primary/50 group">
+<div class="flex justify-between items-start mb-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-primary/10 border border-primary/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary" data-icon="smart_toy">smart_toy</span>
+</div>
+<div>
+<p class="text-code-sm font-bold text-on-surface tracking-wider">DAEMON_PROXY</p>
+<p class="text-label-caps text-[10px] text-on-surface-variant">SERVICE_ACCOUNT</p>
+</div>
+</div>
+<span class="px-2 py-1 bg-primary/20 text-primary text-[10px] font-label-caps border border-primary/30">ACTIVE</span>
+</div>
+<div class="flex justify-between items-center mt-4 pt-4 border-t border-outline-variant/10">
+<span class="text-label-caps text-on-surface-variant text-[10px]">LAST_SYNC: 00:00:01</span>
+<button class="bg-transparent border border-primary text-primary px-4 py-1 text-label-caps font-bold hover:bg-primary hover:text-background transition-all active:scale-95">TERMINATE</button>
+</div>
+</div>
+</section>
+<!-- Footer -->
+<footer class="w-full py-8 px-margin-mobile flex flex-col items-center gap-4 mb-20 opacity-70 transition-opacity hover:opacity-100 border-t border-outline-variant/20 mt-12">
+<span class="text-primary font-bold font-code-sm">© 2024 C43GPT_CORE</span>
+<div class="flex gap-6">
+<a class="text-on-surface-variant font-code-sm hover:text-primary transition-colors" href="#">Docs</a>
+<a class="text-on-surface-variant font-code-sm hover:text-primary transition-colors" href="#">API</a>
+<a class="text-on-surface-variant font-code-sm hover:text-primary transition-colors" href="#">Status</a>
+</div>
+</footer>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 pb-safe border-t border-outline-variant/30 bg-background/95 backdrop-blur-sm h-16">
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-150">
+<span class="material-symbols-outlined" data-icon="terminal">terminal</span>
+<span class="text-label-caps font-label-caps text-[10px] mt-1">Terminal</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-150">
+<span class="material-symbols-outlined" data-icon="vpn_key">vpn_key</span>
+<span class="text-label-caps font-label-caps text-[10px] mt-1">Keys</span>
+</button>
+<button class="flex flex-col items-center justify-center text-primary dark:text-primary-fixed-dim font-bold active:scale-90 duration-150">
+<span class="material-symbols-outlined" data-icon="group" style="font-variation-settings: 'FILL' 1;">group</span>
+<span class="text-label-caps font-label-caps text-[10px] mt-1">Users</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:text-primary transition-all active:scale-90 duration-150">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="text-label-caps font-label-caps text-[10px] mt-1">System</span>
+</button>
+</nav>
+<!-- Visual Polish: Interactive Grid Feedback -->
+<script>
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            document.documentElement.style.setProperty('--mouse-x', x);
+            document.documentElement.style.setProperty('--mouse-y', y);
+        });
+
+        // Simulating some CRT flickering and real-time updates
+        setInterval(() => {
+            const flicker = Math.random() > 0.98;
+            if(flicker) {
+                document.body.style.opacity = '0.98';
+                setTimeout(() => document.body.style.opacity = '1', 50);
+            }
+        }, 100);
+
+        // Simple typing effect for header
+        const header = document.querySelector('h2');
+        const text = header.textContent;
+        header.textContent = '';
+        let i = 0;
+        function type() {
+            if (i < text.length) {
+                header.innerHTML = text.slice(0, i+1) + '<span class="terminal-cursor ml-1"></span>';
+                i++;
+                setTimeout(type, 50);
+            }
+        }
+        setTimeout(type, 500);
+    </script>
+</body></html>

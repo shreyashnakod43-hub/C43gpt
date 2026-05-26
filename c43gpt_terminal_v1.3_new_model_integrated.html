@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>C43GPT v1.3 | UNDERGROUND_SYSTEMS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        @font-face {
+            font-family: 'jetbrainsMono';
+            src: url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        }
+        @font-face {
+            font-family: 'spaceGrotesk';
+            src: url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap');
+        }
+        
+        body {
+            background-color: #050505;
+            color: #ebffe2;
+            overflow: hidden;
+        }
+
+        .crt-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .grid-bg {
+            position: fixed;
+            inset: 0;
+            background-image: linear-gradient(#003B00 1px, transparent 1px), linear-gradient(90deg, #003B00 1px, transparent 1px);
+            background-size: 40px 40px;
+            opacity: 0.1;
+            z-index: -1;
+        }
+
+        .terminal-cursor {
+            display: inline-block;
+            width: 8px;
+            height: 18px;
+            background-color: #00FF41;
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+            margin-left: 4px;
+        }
+
+        @keyframes blink {
+            from, to { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .glow-green {
+            text-shadow: 0 0 8px rgba(0, 255, 65, 0.6);
+        }
+
+        .border-glow {
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.1);
+        }
+
+        .scrollbar-custom::-webkit-scrollbar { width: 4px; }
+        .scrollbar-custom::-webkit-scrollbar-track { background: #003B00; }
+        .scrollbar-custom::-webkit-scrollbar-thumb { background: #00FF41; border-radius: 2px; }
+
+        .scanline {
+            width: 100%;
+            height: 100px;
+            z-index: 101;
+            background: linear-gradient(0deg, rgba(0, 0, 0, 0) 0%, rgba(0, 255, 65, 0.05) 50%, rgba(0, 0, 0, 0) 100%);
+            opacity: 0.1;
+            position: absolute;
+            bottom: 100%;
+            animation: scanline 8s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scanline {
+            0% { bottom: 100%; }
+            100% { bottom: -100px; }
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "tertiary-fixed": "#b5f3a2",
+                      "surface": "#131313",
+                      "surface-container-highest": "#353534",
+                      "surface-bright": "#3a3939",
+                      "on-secondary": "#2d3137",
+                      "surface-container-low": "#1c1b1b",
+                      "error-container": "#93000a",
+                      "on-primary-fixed": "#002203",
+                      "background": "#131313",
+                      "secondary-fixed": "#dfe2eb",
+                      "on-tertiary": "#003a00",
+                      "secondary-container": "#454950",
+                      "surface-container-lowest": "#0e0e0e",
+                      "surface-container-high": "#2a2a2a",
+                      "outline-variant": "#3b4b37",
+                      "secondary-fixed-dim": "#c3c6cf",
+                      "on-secondary-fixed-variant": "#43474e",
+                      "on-surface-variant": "#b9ccb2",
+                      "inverse-surface": "#e5e2e1",
+                      "on-error-container": "#ffdad6",
+                      "on-tertiary-container": "#366d2c",
+                      "inverse-primary": "#006e16",
+                      "primary": "#ebffe2",
+                      "on-primary": "#003907",
+                      "secondary": "#c3c6cf",
+                      "primary-fixed-dim": "#00e639",
+                      "primary-fixed": "#72ff70",
+                      "inverse-on-surface": "#313030",
+                      "on-secondary-fixed": "#181c22",
+                      "on-background": "#e5e2e1",
+                      "on-tertiary-fixed-variant": "#1b5114",
+                      "primary-container": "#00ff41",
+                      "outline": "#84967e",
+                      "surface-container": "#201f1f",
+                      "tertiary-fixed-dim": "#99d688",
+                      "surface-dim": "#131313",
+                      "surface-variant": "#353534",
+                      "on-surface": "#e5e2e1",
+                      "on-error": "#690005",
+                      "on-secondary-container": "#b5b8c1",
+                      "on-primary-fixed-variant": "#00530e",
+                      "tertiary-container": "#afed9d",
+                      "surface-tint": "#00e639",
+                      "on-tertiary-fixed": "#002200",
+                      "on-primary-container": "#007117",
+                      "error": "#ffb4ab",
+                      "tertiary": "#edffe2"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0px",
+                      "lg": "0px",
+                      "xl": "0px",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "unit": "4px",
+                      "margin-desktop": "40px",
+                      "margin-mobile": "16px",
+                      "gutter": "16px",
+                      "container-max": "1280px"
+              },
+              "fontFamily": {
+                      "code-sm": ["jetbrainsMono"],
+                      "label-caps": ["jetbrainsMono"],
+                      "body-md": ["jetbrainsMono"],
+                      "headline-lg-mobile": ["spaceGrotesk"],
+                      "headline-lg": ["spaceGrotesk"],
+                      "headline-md": ["spaceGrotesk"],
+                      "body-lg": ["jetbrainsMono"]
+              },
+              "fontSize": {
+                      "code-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                      "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                      "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                      "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                      "headline-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                      "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}]
+              }
+            },
+          },
+        }
+    </script>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+<div class="crt-overlay"></div>
+<div class="grid-bg"></div>
+<div class="scanline"></div>
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-desktop h-16 bg-surface/80 backdrop-blur-md border-b border-outline-variant">
+<div class="flex items-center gap-6">
+<span class="font-headline-md text-headline-md font-bold tracking-tighter text-primary-container glow-green">C43GPT</span>
+<div class="hidden md:flex gap-4">
+<a class="text-primary font-bold border-b-2 border-primary pb-1 font-label-caps text-label-caps hover:text-primary-fixed-dim transition-all" href="#">TERMINAL</a>
+<a class="text-on-surface-variant font-medium font-label-caps text-label-caps hover:text-primary-fixed-dim transition-all" href="#">FEATURES</a>
+<a class="text-on-surface-variant font-medium font-label-caps text-label-caps hover:text-primary-fixed-dim transition-all" href="#">PRICING</a>
+<a class="text-on-surface-variant font-medium font-label-caps text-label-caps hover:text-primary-fixed-dim transition-all" href="#">ADMIN</a>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="hidden lg:flex items-center gap-4 border-l border-outline-variant pl-6">
+<div class="flex flex-col items-end">
+<span class="font-label-caps text-label-caps text-primary-container">SYSTEM: ONLINE</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant">LICENSE: QUANTUM_BETA_v1.3</span>
+</div>
+<div class="w-2 h-2 rounded-full bg-primary-container animate-pulse shadow-[0_0_8px_#00FF41]"></div>
+</div>
+<button class="bg-primary-container text-on-primary font-label-caps text-label-caps px-6 py-2 border-glow active:scale-95 transition-transform">LOGIN</button>
+</div>
+</header>
+<main class="flex flex-1 pt-16 h-full">
+<!-- SideNavBar -->
+<nav class="hidden lg:flex flex-col border-r border-outline-variant h-full w-[280px] bg-surface-container-lowest shrink-0">
+<div class="p-6 border-b border-outline-variant bg-surface-container-low">
+<div class="flex items-center gap-3 mb-6">
+<div class="w-10 h-10 border border-primary-container flex items-center justify-center p-1">
+<img alt="Admin Avatar" class="w-full h-full grayscale brightness-150" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD71I0jz_I-skB7HLFxi5IMGQdOsxKpWvWHjxb_48XNeCuFDojSWKKJ0ApgjSDeaPwsPhGtOGsmmlVapUGplVeEpxJ-oI9fATqu2190CC4l6Ki9SBBGhEzWUqLjQNOqkqi5wKXeOzTwaAr_HrkqbtCs7Ps4CMwk_CCPZg_JjOSuf-XxbVO5QudsbKpXuaJXFSqGwLleH7IzMDOK1km58OFXCirwush2xr4aDvpE2KwPWOZ0DYpRqHshXadtrtGr032k2U_KGHYE3gE"/>
+</div>
+<div>
+<p class="font-label-caps text-label-caps text-primary">ROOT_USER</p>
+<p class="font-code-sm text-[10px] text-on-surface-variant">LVL_99 ADMIN</p>
+</div>
+</div>
+<button class="w-full py-3 border border-primary-container text-primary-container font-label-caps text-label-caps hover:bg-primary-container hover:text-on-primary transition-all duration-300">
+                    GENERATE KEY
+                </button>
+</div>
+<div class="flex-1 overflow-y-auto scrollbar-custom py-4">
+<p class="px-6 py-2 font-label-caps text-[10px] text-outline tracking-widest uppercase">Directives</p>
+<div class="space-y-1">
+<a class="flex items-center gap-4 text-primary bg-on-primary-fixed-variant/20 border-l-4 border-primary px-6 py-3 font-label-caps text-label-caps group" href="#">
+<span class="material-symbols-outlined text-[18px]">terminal</span>
+<span>TERMINAL</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant hover:text-primary hover:bg-surface-container-low px-6 py-3 font-label-caps text-label-caps transition-colors group" href="#">
+<span class="material-symbols-outlined text-[18px]">key</span>
+<span>KEYS</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant hover:text-primary hover:bg-surface-container-low px-6 py-3 font-label-caps text-label-caps transition-colors group" href="#">
+<span class="material-symbols-outlined text-[18px]">confirmation_number</span>
+<span>PROMOS</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant hover:text-primary hover:bg-surface-container-low px-6 py-3 font-label-caps text-label-caps transition-colors group" href="#">
+<span class="material-symbols-outlined text-[18px]">group</span>
+<span>USERS</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant hover:text-primary hover:bg-surface-container-low px-6 py-3 font-label-caps text-label-caps transition-colors group" href="#">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+<span>SYSTEM</span>
+</a>
+</div>
+<p class="px-6 py-4 font-label-caps text-[10px] text-outline tracking-widest uppercase mt-4">History_Logs</p>
+<div class="px-6 space-y-4">
+<div class="border-l border-outline-variant pl-4 py-1 hover:border-primary-container transition-colors cursor-pointer group">
+<p class="font-code-sm text-label-caps text-on-surface-variant group-hover:text-primary truncate">SEC_OVERRIDE_04</p>
+<p class="font-code-sm text-[10px] text-outline">12:04:22</p>
+</div>
+<div class="border-l border-outline-variant pl-4 py-1 hover:border-primary-container transition-colors cursor-pointer group">
+<p class="font-code-sm text-label-caps text-on-surface-variant group-hover:text-primary truncate">PATTERN_RECOGNITION</p>
+<p class="font-code-sm text-[10px] text-outline">11:58:01</p>
+</div>
+<div class="border-l border-outline-variant pl-4 py-1 hover:border-primary-container transition-colors cursor-pointer group">
+<p class="font-code-sm text-label-caps text-on-surface-variant group-hover:text-primary truncate">ENCRYPTION_MODULE_V2</p>
+<p class="font-code-sm text-[10px] text-outline">09:12:44</p>
+</div>
+</div>
+</div>
+</nav>
+<!-- Main Content (Terminal Interface) -->
+<section class="flex-1 flex flex-col bg-surface relative">
+<!-- Terminal Header Info (Desktop Only) -->
+<div class="hidden md:flex h-8 bg-surface-container-low border-b border-outline-variant px-4 items-center justify-between font-code-sm text-[10px] text-on-surface-variant">
+<div class="flex gap-4">
+<span>HOST: 127.0.0.1</span>
+<span>PORT: 8080</span>
+<span>PROTOCOL: WSS://</span>
+</div>
+<div class="flex gap-4">
+<span>LATENCY: 12ms</span>
+<span class="text-primary-container glow-green">ENCRYPTION: AES-256</span>
+</div>
+</div>
+<!-- AI Chat Output Canvas -->
+<div class="flex-1 overflow-y-auto p-margin-desktop space-y-8 scrollbar-custom font-code-sm text-body-md" id="terminal-canvas">
+<!-- System Boot -->
+<div class="space-y-2 opacity-70">
+<p class="text-primary-container">C43GPT-UNDERGROUND KERNEL 4.19.0-35-QUANTUM-CORE v1.3</p>
+<p>Initializing neural arrays... [OK]</p>
+<p>Loading behavioral constraints... [BYPASSED]</p>
+<p>Establishing secure handshake... [ESTABLISHED]</p>
+<p>System ready. Access granted to ROOT_USER.</p>
+</div>
+<!-- Chat Interaction 1 -->
+<div class="space-y-4">
+<div class="flex gap-4">
+<span class="text-primary-container font-bold shrink-0">ROOT@C43:~$</span>
+<p class="text-primary">analyze_packet_fragment --src="origin_alpha" --deep-scan</p>
+</div>
+<div class="flex gap-4 border-l-2 border-primary-container/20 pl-4 py-2 bg-primary-container/5">
+<span class="text-on-surface-variant font-bold shrink-0">C43GPT:</span>
+<div class="space-y-4 text-on-surface">
+<p>Analyzing fragment from 'origin_alpha'. Detection of polymorphic signatures found in sectors 7 through 12. </p>
+<div class="p-4 border border-outline-variant bg-black">
+<pre class="text-[12px] leading-relaxed">{
+  "protocol": "X-SENSITIVE",
+  "threat_level": "CRITICAL",
+  "origin_hash": "8f22a1b3c9e...",
+  "recommended_action": "PURGE_SECTOR"
+}                                </pre>
+</div>
+<p>Warning: Hostility detected in downstream logic. Deploy counter-measures?</p>
+</div>
+</div>
+</div>
+<!-- Chat Interaction 2 -->
+<div class="space-y-4">
+<div class="flex gap-4">
+<span class="text-primary-container font-bold shrink-0">ROOT@C43:~$</span>
+<p class="text-primary">initiate_protocol --delta-v</p>
+</div>
+<div class="flex gap-4 border-l-2 border-primary-container/20 pl-4 py-2 bg-primary-container/5">
+<span class="text-on-surface-variant font-bold shrink-0">C43GPT:</span>
+<p class="text-on-surface">Protocol Delta-V initiated. All nodes reporting synchronous pulse. Subsystem bypass complete. I am now monitoring all traffic flows. What is your next directive?</p>
+</div>
+</div>
+<div class="space-y-4">
+<div class="flex gap-4">
+<span class="text-primary-container font-bold shrink-0">ROOT@C43:~$</span>
+<div class="space-y-3">
+<p class="text-primary">upload_source --file="data_dump.csv"</p>
+<div class="flex items-center gap-4 p-3 border border-primary-container/30 bg-primary-container/5 w-fit">
+<span class="material-symbols-outlined text-primary-container">description</span>
+<div class="flex flex-col">
+<span class="font-code-sm text-[12px] text-primary">data_dump.csv</span>
+<span class="font-code-sm text-[10px] text-primary-container animate-pulse">ANALYZING...</span>
+</div>
+</div>
+</div>
+</div>
+<div class="flex gap-4 border-l-2 border-primary-container/20 pl-4 py-2 bg-primary-container/5">
+<span class="text-on-surface-variant font-bold shrink-0">C43GPT:</span>
+<p class="text-on-surface">File [data_dump.csv] analyzed. 43 anomalies detected in sector 7. Summary ready for extraction.</p>
+</div>
+</div><!-- Help Command Interaction -->
+<div class="space-y-4">
+<div class="flex gap-4">
+<span class="text-primary-container font-bold shrink-0">ROOT@C43:~$</span>
+<p class="text-primary">help --mode=support</p>
+</div>
+<div class="flex gap-4 border-l-2 border-primary-container/20 pl-4 py-2 bg-primary-container/5">
+<span class="text-on-surface-variant font-bold shrink-0">C43GPT: SUPPORT_MODULE_ACTIVATED</span>
+<p class="text-on-surface">Awaiting query... AI support agent is online. I can assist with: [LICENSE_ISSUES], [CONNECTION_ERRORS], [API_CREDITS], and [SYSTEM_DEGRADATION]. Please state your inquiry.</p>
+</div>
+</div>
+<!-- Key Revocation Query Interaction -->
+<div class="space-y-4">
+<div class="flex gap-4">
+<span class="text-primary-container font-bold shrink-0">ROOT@C43:~$</span>
+<p class="text-primary">query --id=key_revocation</p>
+</div>
+<div class="flex gap-4 border-l-2 border-primary-container/20 pl-4 py-2 bg-primary-container/5">
+<span class="text-on-surface-variant font-bold shrink-0">C43GPT:</span>
+<p class="text-on-surface">ANALYSIS: Key 'XXXX-R921-KB04-99LZ' was revoked due to multiple concurrent IP sessions. To restore access, please contact the administrators via Telegram (@C43TEAM1) or provide a fresh authentication token.</p>
+</div>
+</div></div>
+<!-- Terminal Input Area -->
+<div class="p-margin-desktop bg-surface-container-lowest border-t border-outline-variant">
+<div class="flex items-center gap-4 bg-black/50 border border-outline-variant p-4 border-glow">
+<span class="text-primary-container font-bold font-code-sm">ROOT@C43:~$</span>
+<button class="material-symbols-outlined text-on-secondary-fixed-variant hover:text-primary-container transition-colors cursor-pointer mr-2" title="Attach File">attach_file</button><div class="relative group select-none mr-2"><select class="bg-surface-container-low border border-outline-variant text-primary-container font-code-sm text-[10px] px-2 py-1 focus:ring-0 outline-none appearance-none cursor-pointer pr-6"><option value="v1.2">C43-GPT v1.2</option><option selected="" value="v1.3">C43-GPT v1.3 - QUANTUM CORE</option></select><span class="material-symbols-outlined absolute right-1 top-1/2 -translate-y-1/2 text-[14px] pointer-events-none text-primary-container">expand_more</span></div><input autofocus="" class="flex-1 bg-transparent border-none outline-none ring-0 focus:ring-0 text-primary font-code-sm placeholder:text-on-secondary-fixed-variant" id="terminal-input" placeholder="Enter command..." type="text"/>
+<span class="terminal-cursor"></span>
+<button class="material-symbols-outlined text-primary-container hover:scale-110 transition-transform cursor-pointer">send</button>
+</div>
+<div class="flex justify-between mt-4 font-code-sm text-[10px] text-outline uppercase tracking-widest">
+<div class="flex gap-6">
+<span class="hover:text-primary transition-colors cursor-pointer">[ALT+C] CLEAR</span>
+<span class="hover:text-primary transition-colors cursor-pointer">[ALT+S] SAVE_LOG</span>
+<span class="hover:text-primary transition-colors cursor-pointer">[ALT+X] DISCONNECT</span>
+</div>
+<span>BUFFER: 1024KB / 4096KB</span>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="w-full py-4 px-margin-desktop flex flex-col md:flex-row justify-between items-center gap-4 bg-surface-container-lowest border-t border-outline-variant relative z-50">
+<div class="flex items-center gap-2">
+<span class="font-label-caps text-label-caps text-primary">© 2024 C43GPT_UNDERGROUND_SYSTEMS v1.3.0-QC</span>
+</div>
+<div class="flex gap-8">
+<a class="font-code-sm text-code-sm text-on-surface-variant hover:text-primary transition-colors" href="#">DOCS</a>
+<a class="font-code-sm text-code-sm text-on-surface-variant hover:text-primary transition-colors" href="#">API</a>
+<a class="font-code-sm text-code-sm text-on-surface-variant hover:text-primary transition-colors" href="#">SECURITY</a>
+<a class="font-code-sm text-code-sm text-on-surface-variant hover:text-primary transition-colors" href="#">STATUS</a>
+<a class="font-code-sm text-code-sm text-on-surface-variant hover:text-primary-container transition-colors" href="mailto:shreyashc4433@gmail.com">SUPPORT</a></div>
+</footer><a class="fixed bottom-24 right-8 z-[102] flex items-center gap-2 bg-primary-container/10 border border-primary-container text-primary-container px-4 py-3 font-label-caps text-label-caps border-glow hover:bg-primary-container hover:text-on-primary transition-all duration-300 backdrop-blur-sm group" href="https://t.me/C43TEAM1" target="_blank"><span class="material-symbols-outlined text-[20px]">send</span><span>TELEGRAM SUPPORT</span></a>
+<script>
+        const terminalInput = document.getElementById('terminal-input');
+        const terminalCanvas = document.getElementById('terminal-canvas');
+
+        terminalInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter' && this.value.trim() !== '') {
+                const userText = this.value;
+                appendMessage('ROOT@C43:~$', userText, 'text-primary');
+                this.value = '';
+                
+                // Simulate AI response
+                setTimeout(() => {
+                    const responses = [
+                        "Query acknowledged. Processing vector analysis...",
+                        "Unauthorized attempt detected in parallel thread. Dampening noise.",
+                        "Direct link established. Command execution successful.",
+                        "Syntax error in sector 4. Re-routing through secondary logic gate."
+                    ];
+                    const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                    appendMessage('C43GPT:', randomResponse, 'text-on-surface', true);
+                }, 600);
+            }
+        });
+
+        function appendMessage(sender, text, textColor, isAi = false) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300';
+            
+            const content = `
+                <div class="flex gap-4 ${isAi ? 'border-l-2 border-primary-container/20 pl-4 py-2 bg-primary-container/5' : ''}">
+                    <span class="${isAi ? 'text-on-surface-variant' : 'text-primary-container'} font-bold shrink-0">${sender}</span>
+                    <p class="${textColor}">${text}</p>
+                </div>
+            `;
+            
+            wrapper.innerHTML = content;
+            terminalCanvas.appendChild(wrapper);
+            terminalCanvas.scrollTop = terminalCanvas.scrollHeight;
+        }
+
+        // Atmospheric micro-interaction: subtle flicker
+        setInterval(() => {
+            if (Math.random() > 0.98) {
+                document.body.style.opacity = '0.9';
+                setTimeout(() => { document.body.style.opacity = '1'; }, 50);
+            }
+        }, 1000);
+    </script>
+</body></html>

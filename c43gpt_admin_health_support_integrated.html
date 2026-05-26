@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>C43GPT | ROOT_ACCESS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        @font-face {
+            font-family: 'geist';
+            src: url('https://fonts.cdnfonts.com/css/geist');
+        }
+        
+        body {
+            background-color: #050505;
+            color: #e5e2e1;
+            font-family: 'geist', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .crt-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 9999;
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .grid-bg {
+            background-image: linear-gradient(#003B00 1px, transparent 1px), linear-gradient(90deg, #003B00 1px, transparent 1px);
+            background-size: 32px 32px;
+            opacity: 0.1;
+        }
+
+        .glow-border {
+            border: 1px solid rgba(0, 255, 65, 0.3);
+            transition: border 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glow-border:hover {
+            border: 1px solid #00FF41;
+            box-shadow: 0 0 8px rgba(0, 255, 65, 0.4);
+        }
+
+        .terminal-cursor {
+            display: inline-block;
+            width: 8px;
+            height: 18px;
+            background-color: #00FF41;
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+            margin-left: 4px;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 255, 65, 0.1);
+            position: absolute;
+            animation: scanline 8s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #003B00; }
+        ::-webkit-scrollbar-thumb { background: #00FF41; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "tertiary-fixed": "#b5f3a2",
+                      "surface": "#131313",
+                      "surface-container-highest": "#353534",
+                      "surface-bright": "#3a3939",
+                      "on-secondary": "#2d3137",
+                      "surface-container-low": "#1c1b1b",
+                      "error-container": "#93000a",
+                      "on-primary-fixed": "#002203",
+                      "background": "#131313",
+                      "secondary-fixed": "#dfe2eb",
+                      "on-tertiary": "#003a00",
+                      "secondary-container": "#454950",
+                      "surface-container-lowest": "#0e0e0e",
+                      "surface-container-high": "#2a2a2a",
+                      "outline-variant": "#3b4b37",
+                      "secondary-fixed-dim": "#c3c6cf",
+                      "on-secondary-fixed-variant": "#43474e",
+                      "on-surface-variant": "#b9ccb2",
+                      "inverse-surface": "#e5e2e1",
+                      "on-error-container": "#ffdad6",
+                      "on-tertiary-container": "#366d2c",
+                      "inverse-primary": "#006e16",
+                      "primary": "#ebffe2",
+                      "on-primary": "#003907",
+                      "secondary": "#c3c6cf",
+                      "primary-fixed-dim": "#00e639",
+                      "primary-fixed": "#72ff70",
+                      "inverse-on-surface": "#313030",
+                      "on-secondary-fixed": "#181c22",
+                      "on-background": "#e5e2e1",
+                      "on-tertiary-fixed-variant": "#1b5114",
+                      "primary-container": "#00ff41",
+                      "outline": "#84967e",
+                      "surface-container": "#201f1f",
+                      "tertiary-fixed-dim": "#99d688",
+                      "surface-dim": "#131313",
+                      "surface-variant": "#353534",
+                      "on-surface": "#e5e2e1",
+                      "on-error": "#690005",
+                      "on-secondary-container": "#b5b8c1",
+                      "on-primary-fixed-variant": "#00530e",
+                      "tertiary-container": "#afed9d",
+                      "surface-tint": "#00e639",
+                      "on-tertiary-fixed": "#002200",
+                      "on-primary-container": "#007117",
+                      "error": "#ffb4ab",
+                      "tertiary": "#edffe2"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "unit": "4px",
+                      "margin-desktop": "40px",
+                      "margin-mobile": "16px",
+                      "gutter": "16px",
+                      "container-max": "1280px"
+              },
+              "fontFamily": {
+                      "code-sm": ["JetBrains Mono"],
+                      "label-caps": ["JetBrains Mono"],
+                      "body-md": ["geist"],
+                      "headline-lg-mobile": ["Space Grotesk"],
+                      "headline-lg": ["Space Grotesk"],
+                      "headline-md": ["Space Grotesk"],
+                      "body-lg": ["geist"]
+              },
+              "fontSize": {
+                      "code-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                      "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                      "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                      "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                      "headline-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                      "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}]
+              }
+            },
+          },
+        }
+      </script>
+</head>
+<body class="dark bg-surface text-on-surface">
+<div class="crt-overlay"></div>
+<div class="grid-bg fixed inset-0 z-0"></div>
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-desktop h-16 bg-surface/80 backdrop-blur-md border-b border-outline-variant">
+<div class="flex items-center gap-4">
+<span class="font-headline-md text-headline-md font-bold tracking-tighter text-primary">C43GPT</span>
+<div class="h-4 w-px bg-outline-variant mx-2"></div>
+<nav class="hidden md:flex gap-6">
+<a class="text-on-surface-variant font-medium hover:text-primary-fixed-dim hover:glow-sm transition-all cursor-pointer active:scale-95">FEATURES</a>
+<a class="text-on-surface-variant font-medium hover:text-primary-fixed-dim hover:glow-sm transition-all cursor-pointer active:scale-95">PRICING</a>
+<a class="text-on-surface-variant font-medium hover:text-primary-fixed-dim hover:glow-sm transition-all cursor-pointer active:scale-95">CLI</a>
+<a class="text-primary font-bold border-b-2 border-primary pb-1 transition-all cursor-pointer active:scale-95">ADMIN</a>
+</nav>
+</div>
+<button class="font-label-caps text-label-caps px-6 py-2 bg-primary-container text-on-primary-container font-bold hover:glow-sm transition-all active:scale-95">LOGIN</button>
+</header>
+<!-- SideNavBar -->
+<aside class="hidden lg:flex flex-col border-r border-outline-variant h-screen fixed left-0 top-0 pt-20 w-[280px] bg-surface-container-lowest z-40">
+<div class="px-6 py-8 flex flex-col items-center border-b border-outline-variant mb-4">
+<div class="w-16 h-16 bg-primary-container/20 border border-primary flex items-center justify-center mb-3">
+<span class="material-symbols-outlined text-primary-container text-4xl">account_circle</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-primary">ROOT_USER</h3>
+<p class="font-code-sm text-code-sm text-on-surface-variant">System Administrator</p>
+</div>
+<nav class="flex flex-col gap-1">
+<a class="flex items-center gap-3 text-on-surface-variant hover:text-primary px-6 py-3 hover:bg-surface-container-low transition-colors group">
+<span class="material-symbols-outlined">terminal</span>
+<span class="font-label-caps text-label-caps">TERMINAL</span>
+</a>
+<a class="flex items-center gap-3 text-primary bg-on-primary-fixed-variant/20 border-l-4 border-primary px-6 py-3 transition-all">
+<span class="material-symbols-outlined">key</span>
+<span class="font-label-caps text-label-caps">KEYS</span>
+</a>
+<a class="flex items-center gap-3 text-on-surface-variant hover:text-primary px-6 py-3 hover:bg-surface-container-low transition-colors group">
+<span class="material-symbols-outlined">confirmation_number</span>
+<span class="font-label-caps text-label-caps">PROMOS</span>
+</a>
+<a class="flex items-center gap-3 text-on-surface-variant hover:text-primary px-6 py-3 hover:bg-surface-container-low transition-colors group">
+<span class="material-symbols-outlined">group</span>
+<span class="font-label-caps text-label-caps">USERS</span>
+</a>
+<a class="flex items-center gap-3 text-on-surface-variant hover:text-primary px-6 py-3 hover:bg-surface-container-low transition-colors group">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-caps text-label-caps">SYSTEM</span>
+</a>
+</nav>
+<div class="mt-auto p-6">
+<button class="w-full py-4 border border-primary text-primary font-label-caps text-label-caps hover:bg-primary-container hover:text-on-primary-container transition-all flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-sm">add</span>
+                GENERATE KEY
+            </button>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="lg:ml-[280px] pt-24 px-margin-mobile md:px-margin-desktop pb-20 relative z-10">
+<header class="mb-10">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight mb-2">SYSTEM_DASHBOARD</h1>
+<p class="font-code-sm text-code-sm text-on-surface-variant">Active Instance: 0x8F92 // Latency: 12ms // Security Level: OMEGA</p>
+</div>
+<div class="flex gap-4">
+<div class="text-right">
+<p class="font-label-caps text-label-caps text-on-surface-variant">UPTIME</p>
+<p class="font-code-sm text-code-sm text-primary">99.98%</p>
+</div>
+<div class="text-right">
+<p class="font-label-caps text-label-caps text-on-surface-variant">TRAFFIC</p>
+<p class="font-code-sm text-code-sm text-primary">1.2GB/s</p>
+</div>
+</div>
+</div>
+</header>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<!-- License Key Generator Section -->
+<section class="md:col-span-7 bg-surface-container-low glow-border p-6 relative overflow-hidden">
+<div class="scanline"></div>
+<div class="flex justify-between items-center mb-6">
+<h2 class="font-headline-md text-headline-md text-primary flex items-center gap-2">
+<span class="material-symbols-outlined">vpn_key</span>
+                        LICENSE_KEY_GENERATOR
+                    </h2>
+<span class="font-code-sm text-code-sm text-primary px-2 py-1 bg-primary/10 border border-primary/20">AUTO_ROLL: OFF</span>
+</div>
+<div class="space-y-4 mb-8">
+<div class="flex flex-col md:flex-row gap-4">
+<div class="flex-grow bg-black/40 border border-outline-variant p-3 flex items-center gap-3">
+<span class="text-primary font-bold">&gt;</span>
+<input class="bg-transparent border-none focus:ring-0 text-on-surface font-code-sm w-full placeholder:text-on-surface-variant/40" placeholder="KEY_LABEL_OPTIONAL" type="text"/>
+</div>
+<button class="bg-primary-container text-on-primary-container px-6 py-3 font-label-caps text-label-caps font-bold hover:scale-[1.02] transition-transform active:scale-95 shadow-[0_0_15px_rgba(0,255,65,0.3)]">
+                            EXECUTE_GENERATION
+                        </button>
+</div>
+</div>
+<div class="border border-outline-variant overflow-hidden">
+<table class="w-full font-code-sm text-code-sm">
+<thead class="bg-surface-container-high text-on-surface-variant border-b border-outline-variant">
+<tr>
+<th class="text-left p-3">KEY_ID</th>
+<th class="text-left p-3">STATUS</th>
+<th class="text-left p-3">EXPIRY</th>
+<th class="text-right p-3">ACTIONS</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/30">
+<tr class="hover:bg-primary/5 transition-colors group">
+<td class="p-3 text-primary">C43-8821-XP-01</td>
+<td class="p-3"><span class="flex items-center gap-2 text-primary-fixed-dim"><span class="w-1.5 h-1.5 bg-primary-fixed-dim rounded-full animate-pulse"></span> ACTIVE</span></td>
+<td class="p-3 text-on-surface-variant">2024-12-31</td>
+<td class="p-3 text-right">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-error transition-colors">delete_forever</button>
+</td>
+</tr>
+<tr class="hover:bg-primary/5 transition-colors">
+<td class="p-3 text-primary">C43-9002-LQ-44</td>
+<td class="p-3"><span class="flex items-center gap-2 text-primary-fixed-dim"><span class="w-1.5 h-1.5 bg-primary-fixed-dim rounded-full animate-pulse"></span> ACTIVE</span></td>
+<td class="p-3 text-on-surface-variant">2025-01-15</td>
+<td class="p-3 text-right">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-error transition-colors">delete_forever</button>
+</td>
+</tr>
+<tr class="hover:bg-primary/5 transition-colors">
+<td class="p-3 text-on-surface-variant">C43-1120-ST-99</td>
+<td class="p-3"><span class="flex items-center gap-2 text-on-surface-variant/50"><span class="w-1.5 h-1.5 bg-on-surface-variant/50 rounded-full"></span> REVOKED</span></td>
+<td class="p-3 text-on-surface-variant">---</td>
+<td class="p-3 text-right">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">restore</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Subscription Overview Chart Placeholder -->
+<section class="md:col-span-5 bg-surface-container-low glow-border p-6 flex flex-col">
+<h2 class="font-headline-md text-headline-md text-primary mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined">analytics</span>
+                    NODE_POPULATION
+                </h2>
+<div class="flex-grow flex flex-col justify-end gap-1 mb-6">
+<div class="flex items-end gap-1 h-48">
+<div class="bg-primary/20 hover:bg-primary transition-colors w-full h-[40%]" title="Mon: 1.2k"></div>
+<div class="bg-primary/20 hover:bg-primary transition-colors w-full h-[65%]" title="Tue: 2.1k"></div>
+<div class="bg-primary/20 hover:bg-primary transition-colors w-full h-[55%]" title="Wed: 1.8k"></div>
+<div class="bg-primary/20 hover:bg-primary transition-colors w-full h-[85%]" title="Thu: 3.2k"></div>
+<div class="bg-primary/20 hover:bg-primary transition-colors w-full h-[70%]" title="Fri: 2.8k"></div>
+<div class="bg-primary-container w-full h-[95%]" title="Sat: 4.1k"></div>
+<div class="bg-primary/20 hover:bg-primary transition-colors w-full h-[45%]" title="Sun: 1.5k"></div>
+</div>
+<div class="flex justify-between font-code-sm text-code-sm text-on-surface-variant pt-2 border-t border-outline-variant">
+<span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+</div>
+</div>
+<div class="space-y-4">
+<div class="p-3 bg-surface border border-outline-variant flex justify-between items-center">
+<div>
+<p class="font-label-caps text-label-caps text-on-surface-variant">TOTAL_USERS</p>
+<p class="font-headline-md text-headline-md text-primary">12,482</p>
+</div>
+<span class="material-symbols-outlined text-primary">trending_up</span>
+</div>
+<div class="p-3 bg-surface border border-outline-variant flex justify-between items-center">
+<div>
+<p class="font-label-caps text-label-caps text-on-surface-variant">ACTIVE_SESSIONS</p>
+<p class="font-headline-md text-headline-md text-primary">492</p>
+</div>
+<span class="material-symbols-outlined text-primary">sensors</span>
+</div>
+</div>
+</section>
+<!-- Promo Code Manager -->
+<section class="md:col-span-12 bg-surface-container-low glow-border p-6">
+<h2 class="font-headline-md text-headline-md text-primary mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined">health_and_safety</span>
+    SYSTEM_HEALTH_MONITOR
+  </h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<div class="p-4 bg-surface border border-outline-variant">
+<p class="font-label-caps text-label-caps text-on-surface-variant mb-1">GPT_SUCCESS_RATE</p>
+<div class="flex items-end gap-2">
+<span class="font-headline-md text-headline-md text-primary">98.4%</span>
+<span class="text-primary-fixed-dim font-code-sm mb-1">[STABLE]</span>
+</div>
+</div>
+<div class="p-4 bg-surface border border-outline-variant">
+<p class="font-label-caps text-label-caps text-on-surface-variant mb-1">AVG_LATENCY</p>
+<div class="flex items-end gap-2">
+<span class="font-headline-md text-headline-md text-primary">240ms</span>
+<span class="text-primary-fixed-dim font-code-sm mb-1">[NOMINAL]</span>
+</div>
+</div>
+<div class="p-4 bg-surface border border-error-container/50">
+<p class="font-label-caps text-label-caps text-on-surface-variant mb-1">CURRENT_ERROR_COUNT</p>
+<div class="flex items-end gap-2">
+<span class="font-headline-md text-headline-md text-error animate-pulse">12</span>
+<span class="text-error font-code-sm mb-1 uppercase">[CRITICAL]</span>
+</div>
+</div>
+</div>
+</section><section class="md:col-span-8 bg-surface-container-low glow-border p-6">
+<h2 class="font-headline-md text-headline-md text-primary mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined">loyalty</span>
+                    PROMO_CODE_VAULT
+                </h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-gutter">
+<!-- New Promo Card -->
+<div class="border border-dashed border-primary/40 p-4 flex flex-col items-center justify-center gap-2 hover:bg-primary/5 transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-3xl text-primary group-hover:scale-125 transition-transform">add_circle</span>
+<span class="font-label-caps text-label-caps text-primary">CREATE_NEW_ENTRY</span>
+</div>
+<!-- Existing Codes -->
+<div class="bg-surface border border-outline-variant p-4 hover:border-primary transition-colors">
+<div class="flex justify-between items-start mb-4">
+<span class="font-code-sm text-code-sm px-2 py-0.5 bg-primary-container text-on-primary-container">OFF50_WINTER</span>
+<button class="material-symbols-outlined text-on-surface-variant text-sm">edit</button>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px]">DISCOUNT</span>
+<span class="font-code-sm text-code-sm text-primary">50%</span>
+</div>
+<div class="flex justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px]">REMAINING</span>
+<span class="font-code-sm text-code-sm text-primary">142/200</span>
+</div>
+</div>
+</div>
+<div class="bg-surface border border-outline-variant p-4 hover:border-primary transition-colors">
+<div class="flex justify-between items-start mb-4">
+<span class="font-code-sm text-code-sm px-2 py-0.5 bg-surface-container-highest text-on-surface-variant">BETA_ACCESS</span>
+<button class="material-symbols-outlined text-on-surface-variant text-sm">edit</button>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px]">DISCOUNT</span>
+<span class="font-code-sm text-code-sm text-primary">100%</span>
+</div>
+<div class="flex justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px]">REMAINING</span>
+<span class="font-code-sm text-code-sm text-error">0/50</span>
+</div>
+</div>
+</div>
+</div>
+</section><section class="md:col-span-7 bg-surface-container-low glow-border p-6">
+<h2 class="font-headline-md text-headline-md text-primary mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined">bug_report</span>
+    ERROR_RESOLUTION_QUEUE
+  </h2>
+<div class="space-y-3">
+<div class="flex justify-between items-center p-3 bg-surface border border-outline-variant group hover:border-error/50 transition-colors">
+<div class="font-code-sm">
+<p class="text-error">ERR_TOKEN_LIMIT_EXCEEDED</p>
+<p class="text-on-surface-variant text-[12px]">UserID: admin_02 // Cluster: 04</p>
+</div>
+<button class="px-4 py-1 border border-primary text-primary font-label-caps text-[10px] hover:bg-primary-container hover:text-on-primary-container transition-all">QUICK_FIX</button>
+</div>
+<div class="flex justify-between items-center p-3 bg-surface border border-outline-variant group hover:border-error/50 transition-colors">
+<div class="font-code-sm">
+<p class="text-error">API_GATEWAY_TIMEOUT</p>
+<p class="text-on-surface-variant text-[12px]">Endpoint: /v1/completion</p>
+</div>
+<button class="px-4 py-1 border border-primary text-primary font-label-caps text-[10px] hover:bg-primary-container hover:text-on-primary-container transition-all">QUICK_FIX</button>
+</div>
+<div class="flex justify-between items-center p-3 bg-surface border border-outline-variant group hover:border-error/50 transition-colors">
+<div class="font-code-sm">
+<p class="text-error">KERNEL_PANIC: MEM_CORRUPT</p>
+<p class="text-on-surface-variant text-[12px]">Address: 0xDEADBEEF</p>
+</div>
+<button class="px-4 py-1 border border-primary text-primary font-label-caps text-[10px] hover:bg-primary-container hover:text-on-primary-container transition-all">QUICK_FIX</button>
+</div>
+</div>
+</section>
+<section class="md:col-span-5 bg-surface-container-low glow-border p-6 flex flex-col">
+<h2 class="font-headline-md text-headline-md text-primary mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined">build</span>
+    REPAIR_SUITE
+  </h2>
+<div class="flex-grow flex flex-col gap-6">
+<button class="w-full py-4 bg-error-container/20 border border-error text-error font-label-caps text-label-caps hover:bg-error hover:text-white transition-all shadow-[0_0_10px_rgba(255,0,0,0.2)]">
+      EXECUTE_SYSTEM_WIPE_AND_RESET
+    </button>
+<div class="p-4 border border-outline-variant bg-surface">
+<div class="flex justify-between items-center">
+<span class="font-label-caps text-label-caps text-on-surface">CLEAR_CACHE_ON_REBOOT</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</div>
+</section>
+<!-- System Logs -->
+<section class="md:col-span-4 bg-surface-container-low border border-outline-variant p-6 flex flex-col h-full max-h-[400px]">
+<h2 class="font-headline-md text-headline-md text-primary mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined">list_alt</span>
+                    SYSTEM_LOGS
+                </h2>
+<div class="flex-grow bg-black/60 p-4 font-code-sm text-code-sm overflow-y-auto space-y-2 custom-scrollbar"><div class="text-error"><span class="text-error">[12:49:05]</span> GPT_ERR_502: API_GATEWAY_TIMEOUT (AUTO_RESOLVE: FAILED)</div><div class="text-on-surface-variant"><span class="text-primary">[12:49:30]</span> REPAIR_INIT: Executing Cache_Clear... (AUTO_RESOLVE: SUCCESS)</div>
+<div class="text-on-surface-variant"><span class="text-primary">[12:44:01]</span> AUTH_SUCCESS: root@192.168.1.1</div>
+<div class="text-on-surface-variant"><span class="text-primary">[12:44:05]</span> KEY_GEN: C43-8821-XP-01 created</div>
+<div class="text-on-surface-variant"><span class="text-primary">[12:45:12]</span> SYS_MON: Core temperature 42°C</div>
+<div class="text-error"><span class="text-error">[12:46:00]</span> UNAUTHORIZED_ATTEMPT: IP 45.2.1.99</div>
+<div class="text-on-surface-variant"><span class="text-primary">[12:47:33]</span> CACHE_PURGE: 1.2GB released</div>
+<div class="text-on-surface-variant"><span class="text-primary">[12:48:02]</span> CRON_JOB: Daily backup completed</div>
+<div class="flex items-center gap-1 text-primary">
+<span>[12:48:45]</span> <span>Waiting for input...</span><span class="terminal-cursor"></span>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full py-8 px-margin-desktop flex flex-col md:flex-row justify-between items-center gap-4 border-t border-outline-variant relative z-10 bg-surface">
+<div class="flex flex-col items-center md:items-start gap-1">
+<span class="font-label-caps text-label-caps text-primary">C43GPT_UNDERGROUND_SYSTEMS</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant opacity-60">© 2024 ALL_RIGHTS_RESERVED</span>
+</div>
+<div class="flex gap-8"><div class="flex gap-4 mr-4 border-r border-outline-variant pr-8"><span class="font-code-sm text-code-sm text-on-surface-variant">SUPPORT: <a class="text-primary hover:underline" href="mailto:shreyashc4433@gmail.com">shreyashc4433@gmail.com</a></span><a class="font-code-sm text-code-sm text-primary hover:underline flex items-center gap-1" href="https://t.me/C43TEAM1" target="_blank"><span class="material-symbols-outlined text-[14px]">send</span>t.me/C43TEAM1</a></div>
+<a class="font-code-sm text-code-sm text-on-surface-variant hover:text-primary transition-colors cursor-pointer">DOCS</a>
+<a class="font-code-sm text-code-sm text-on-surface-variant hover:text-primary transition-colors cursor-pointer">API</a>
+<a class="font-code-sm text-code-sm text-on-surface-variant hover:text-primary transition-colors cursor-pointer">SECURITY</a>
+<a class="font-code-sm text-code-sm text-on-surface-variant hover:text-primary transition-colors cursor-pointer">STATUS</a>
+</div>
+</footer>
+<script>
+        // Micro-interactions for the "terminal" feel
+        const logContainer = document.querySelector('.custom-scrollbar');
+        const logs = [
+            "MONITORING_NODES: Active",
+            "ENCRYPTION_LAYER: Solid",
+            "DATA_SYNC: Complete",
+            "TRAFFIC_ANALYSIS: Nominal",
+            "WARNING: Restricted access logged"
+        ];
+
+        function addLog() {
+            const time = new Date().toLocaleTimeString('en-GB', { hour12: false });
+            const logEntry = document.createElement('div');
+            logEntry.className = 'text-on-surface-variant';
+            logEntry.innerHTML = `<span class="text-primary">[${time}]</span> ${logs[Math.floor(Math.random() * logs.length)]}`;
+            
+            const cursorLine = logContainer.querySelector('.terminal-cursor').parentElement;
+            logContainer.insertBefore(logEntry, cursorLine);
+            
+            logContainer.scrollTop = logContainer.scrollHeight;
+            
+            if (logContainer.children.length > 20) {
+                logContainer.removeChild(logContainer.children[0]);
+            }
+        }
+
+        setInterval(addLog, 5000);
+
+        // Hover effect for bars in chart
+        document.querySelectorAll('.flex-grow > .flex > div').forEach(bar => {
+            bar.addEventListener('mouseover', () => {
+                const tooltip = bar.getAttribute('title');
+                // Could implement a real tooltip here if needed
+            });
+        });
+    </script>
+</body></html>

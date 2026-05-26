@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>C43GPT | API_DOCS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;700&amp;family=Geist:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        @font-face {
+            font-family: 'jetbrainsMono';
+            src: local('JetBrains Mono');
+        }
+        @font-face {
+            font-family: 'spaceGrotesk';
+            src: local('Space Grotesk');
+        }
+        @font-face {
+            font-family: 'geist';
+            src: local('Geist');
+        }
+
+        .scanline-overlay {
+            background: linear-gradient(
+                to bottom,
+                transparent 50%,
+                rgba(0, 255, 65, 0.02) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+
+        .grid-background {
+            background-size: 24px 24px;
+            background-image: 
+                linear-gradient(to right, rgba(0, 59, 0, 0.1) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 59, 0, 0.1) 1px, transparent 1px);
+        }
+
+        .cursor-blink {
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            from, to { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #003B00;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00FF41;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-variant": "#353534",
+                        "secondary": "#c3c6cf",
+                        "primary-container": "#00ff41",
+                        "outline": "#84967e",
+                        "on-error-container": "#ffdad6",
+                        "on-secondary-fixed-variant": "#43474e",
+                        "primary": "#ebffe2",
+                        "outline-variant": "#3b4b37",
+                        "on-secondary-container": "#b5b8c1",
+                        "surface": "#131313",
+                        "on-surface": "#e5e2e1",
+                        "tertiary-fixed": "#b5f3a2",
+                        "secondary-fixed-dim": "#c3c6cf",
+                        "on-surface-variant": "#b9ccb2",
+                        "surface-bright": "#3a3939",
+                        "secondary-fixed": "#dfe2eb",
+                        "tertiary-fixed-dim": "#99d688",
+                        "secondary-container": "#454950",
+                        "inverse-on-surface": "#313030",
+                        "on-primary": "#003907",
+                        "surface-container-high": "#2a2a2a",
+                        "background": "#131313",
+                        "on-tertiary-fixed-variant": "#1b5114",
+                        "on-tertiary-fixed": "#002200",
+                        "surface-container": "#201f1f",
+                        "on-tertiary": "#003a00",
+                        "surface-container-lowest": "#0e0e0e",
+                        "error-container": "#93000a",
+                        "surface-container-low": "#1c1b1b",
+                        "on-primary-fixed": "#002203",
+                        "on-error": "#690005",
+                        "inverse-primary": "#006e16",
+                        "error": "#ffb4ab",
+                        "surface-dim": "#131313",
+                        "tertiary-container": "#afed9d",
+                        "primary-fixed": "#72ff70",
+                        "on-background": "#e5e2e1",
+                        "inverse-surface": "#e5e2e1",
+                        "on-primary-container": "#007117",
+                        "on-tertiary-container": "#366d2c",
+                        "on-primary-fixed-variant": "#00530e",
+                        "tertiary": "#edffe2",
+                        "on-secondary": "#2d3137",
+                        "surface-tint": "#00e639",
+                        "surface-container-highest": "#353534",
+                        "primary-fixed-dim": "#00e639",
+                        "on-secondary-fixed": "#181c22"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "margin-mobile": "16px",
+                        "margin-desktop": "40px",
+                        "gutter": "16px",
+                        "container-max": "1280px"
+                    },
+                    "fontFamily": {
+                        "code-sm": ["jetbrainsMono"],
+                        "headline-lg-mobile": ["spaceGrotesk"],
+                        "headline-md": ["spaceGrotesk"],
+                        "body-md": ["geist"],
+                        "label-caps": ["jetbrainsMono"],
+                        "headline-lg": ["spaceGrotesk"],
+                        "body-lg": ["geist"]
+                    },
+                    "fontSize": {
+                        "code-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                        "headline-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body-md overflow-x-hidden">
+<div class="fixed inset-0 grid-background pointer-events-none opacity-20"></div>
+<div class="fixed inset-0 scanline-overlay pointer-events-none z-[100]"></div>
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-background border-b border-outline-variant/30 flex items-center justify-between px-margin-mobile h-14 w-full">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary-container" style="font-variation-settings: 'FILL' 1;">terminal</span>
+<h1 class="font-headline-md text-headline-md text-primary-container drop-shadow-[0_0_8px_rgba(0,255,65,0.5)]">C43GPT</h1>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary-container transition-colors active:scale-95 transition-transform">account_tree</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary-container transition-colors" onclick="document.getElementById('side-nav').classList.remove('-translate-x-full')">menu</button>
+</div>
+</header>
+<!-- NavigationDrawer (Mobile Side Nav) -->
+<aside class="fixed inset-y-0 left-0 w-[280px] bg-surface-container border-r border-outline-variant/30 z-[60] -translate-x-full transition-transform duration-300 ease-in-out" id="side-nav">
+<div class="flex flex-col h-full py-4">
+<div class="px-6 pb-6 flex justify-between items-center">
+<span class="font-headline-md text-headline-md text-primary-container">SYSTEM_DOCS</span>
+<button class="material-symbols-outlined text-outline" onclick="document.getElementById('side-nav').classList.add('-translate-x-full')">close</button>
+</div>
+<nav class="flex-1 overflow-y-auto px-2 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 rounded bg-primary-container/10 text-primary-container border-l-2 border-primary-container font-code-sm text-code-sm" href="#">
+<span class="material-symbols-outlined">security</span>
+                    Auth Guides
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded text-on-surface-variant hover:bg-surface-variant/20 font-code-sm text-code-sm transition-colors" href="#">
+<span class="material-symbols-outlined">api</span>
+                    Endpoints
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded text-on-surface-variant hover:bg-surface-variant/20 font-code-sm text-code-sm transition-colors" href="#">
+<span class="material-symbols-outlined">terminal</span>
+                    SDKs
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded text-on-surface-variant hover:bg-surface-variant/20 font-code-sm text-code-sm transition-colors" href="#">
+<span class="material-symbols-outlined">history</span>
+                    Changelog
+                </a>
+</nav>
+<div class="mt-auto px-6 pt-4 border-t border-outline-variant/10 text-outline text-[10px] uppercase tracking-widest font-code-sm">
+                Build: v1.3.0_STABLE
+            </div>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="pt-20 pb-24 px-margin-mobile max-w-container-max mx-auto">
+<!-- Hero / Introduction -->
+<section class="mb-12">
+<div class="flex items-center gap-2 text-primary-container mb-2">
+<span class="w-2 h-2 bg-primary-container rounded-full animate-pulse"></span>
+<span class="font-label-caps text-label-caps tracking-[0.2em]">SYSTEM_INITIALIZED</span>
+</div>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-4">Quantum Core API v1.3</h2>
+<p class="font-body-md text-on-surface-variant max-w-lg leading-relaxed">
+                Secure, high-performance integration for underground AI operations. Protocol-level access to high-density neural networks with zero-latency overhead.
+            </p>
+</section>
+<!-- Authentication Section -->
+<section class="mb-12">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-primary-container text-sm">lock</span>
+<h3 class="font-label-caps text-label-caps uppercase text-outline">Authentication</h3>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant/30 rounded-lg overflow-hidden">
+<div class="bg-surface-container-high px-4 py-2 border-b border-outline-variant/30 flex justify-between items-center">
+<span class="font-code-sm text-code-sm text-on-surface-variant">Request_Header</span>
+<div class="flex gap-1.5">
+<div class="w-2 h-2 rounded-full bg-error/40"></div>
+<div class="w-2 h-2 rounded-full bg-primary-container/40"></div>
+</div>
+</div>
+<div class="p-4 font-code-sm text-code-sm overflow-x-auto whitespace-nowrap bg-[#050505] relative group">
+<div class="absolute inset-0 bg-primary-container/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<code class="text-on-surface">
+<span class="text-primary-container">curl</span> -X GET https://api.c43gpt.io/v1/status \<br/>
+                          -H <span class="text-outline-variant">"Authorization: Bearer </span><span class="text-primary-container shadow-[0_0_8px_rgba(0,255,65,0.4)]">CORE_ALPHA_43_TOKEN_X</span><span class="text-outline-variant">"</span>
+<span class="inline-block w-2 h-4 bg-primary-container cursor-blink ml-1 align-middle"></span>
+</code>
+</div>
+</div>
+</section>
+<!-- Endpoint Reference Card -->
+<section class="mb-12">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-primary-container text-sm">swap_horiz</span>
+<h3 class="font-label-caps text-label-caps uppercase text-outline">Primary Endpoint</h3>
+</div>
+<div class="bg-surface-container-low border border-outline-variant/30 p-5 rounded-lg space-y-6">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="px-3 py-1 bg-primary-container text-on-primary font-label-caps text-label-caps rounded">POST</span>
+<span class="font-code-sm text-code-sm text-on-surface">/v1/query</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-sm">open_in_new</span>
+</div>
+<div class="space-y-3">
+<div class="grid grid-cols-[1fr_2fr] gap-4 py-2 border-b border-outline-variant/10">
+<span class="font-code-sm text-code-sm text-primary-container">prompt</span>
+<span class="font-body-md text-on-surface-variant text-sm">Target query string. Required.</span>
+</div>
+<div class="grid grid-cols-[1fr_2fr] gap-4 py-2 border-b border-outline-variant/10">
+<span class="font-code-sm text-code-sm text-primary-container">model</span>
+<span class="font-body-md text-on-surface-variant text-sm">"alpha-v3" | "void-ops"</span>
+</div>
+<div class="grid grid-cols-[1fr_2fr] gap-4 py-2">
+<span class="font-code-sm text-code-sm text-primary-container">stream</span>
+<span class="font-body-md text-on-surface-variant text-sm">Boolean. Defaults to false.</span>
+</div>
+</div>
+<div class="mt-4 pt-4 border-t border-outline-variant/20">
+<p class="text-[10px] text-outline font-label-caps mb-2 tracking-widest uppercase">Response Example</p>
+<div class="bg-[#0e0e0e] p-4 rounded border border-outline-variant/20 font-code-sm text-[12px] text-secondary">
+<pre><code>{
+  "id": "q_4382x",
+  "object": "chat.completion",
+  "created": 1709212800,
+  "data": "Neural Link Established..."
+}</code></pre>
+</div>
+</div>
+</div>
+</section>
+<!-- SDK Links Section -->
+<section class="mb-12">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-primary-container text-sm">layers</span>
+<h3 class="font-label-caps text-label-caps uppercase text-outline">SDK Libraries</h3>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<a class="bg-surface border border-outline-variant/30 p-4 flex flex-col gap-2 hover:border-primary-container transition-colors group" href="#">
+<div class="flex justify-between items-start">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary-container">terminal</span>
+<span class="material-symbols-outlined text-outline text-xs">north_east</span>
+</div>
+<span class="font-code-sm text-code-sm text-on-surface">Python SDK</span>
+</a>
+<a class="bg-surface border border-outline-variant/30 p-4 flex flex-col gap-2 hover:border-primary-container transition-colors group" href="#">
+<div class="flex justify-between items-start">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary-container">javascript</span>
+<span class="material-symbols-outlined text-outline text-xs">north_east</span>
+</div>
+<span class="font-code-sm text-code-sm text-on-surface">Node.js</span>
+</a>
+<a class="bg-surface border border-outline-variant/30 p-4 flex flex-col gap-2 hover:border-primary-container transition-colors group" href="#">
+<div class="flex justify-between items-start">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary-container">settings_input_component</span>
+<span class="material-symbols-outlined text-outline text-xs">north_east</span>
+</div>
+<span class="font-code-sm text-code-sm text-on-surface">Go Binary</span>
+</a>
+<div class="bg-surface-container-lowest border border-dashed border-outline-variant/30 p-4 flex items-center justify-center">
+<span class="text-[10px] font-label-caps text-outline text-center uppercase tracking-tighter">More modules arriving soon</span>
+</div>
+</div>
+</section>
+<!-- Visual Decor - Cyberpunk Card -->
+<div class="relative w-full h-48 bg-surface-container rounded-xl overflow-hidden border border-outline-variant/20 mb-8">
+<img alt="System Core Visual" class="w-full h-full object-cover opacity-40 mix-blend-luminosity" data-alt="A highly detailed cinematic shot of a futuristic dark server room with glowing green fiber optic cables and digital scanlines. The aesthetic is gritty cyberpunk with deep shadows and intense neon green highlights that create a high-contrast underground tech atmosphere. Visible data streams and floating holographic interfaces suggest a sophisticated AI control center in a minimalist void." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBCxThJzCIAXfrWwSTcUhHK8sd1iZTK1B3n7AkNtoDF9w__hpEYuCzjMYr_jfYXRBX4umAIWYEhDaqIPz5ze0qu_b1dP1JjBk3dpx9Nb1XSOXsmN0B8RFiggAY7qiPLJSBM6U5Gr3-E0sVkFeenzMrFq90kkNSmQrRkJ-xfvZeCQmDlmi6Tm7Z9tFB4cRVVZy-ngsjeDPK2mHCBZVmxA_oiEjc-00m0Ds0tlexg95yxgMZ-qGTRpvV67Uq5LqvD52rHq4cnx0vmcbo"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent"></div>
+<div class="absolute bottom-4 left-4">
+<span class="font-label-caps text-[10px] text-primary-container bg-background/80 px-2 py-1 backdrop-blur-sm border border-primary-container/30">ENCRYPTED_FEED_01</span>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 w-full z-50 bg-surface border-t border-outline-variant/30 flex justify-around items-center h-16 w-full pb-safe">
+<a class="flex flex-col items-center justify-center text-primary-container drop-shadow-[0_0_8px_rgba(0,255,65,0.6)] active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined">code</span>
+<span class="font-label-caps text-label-caps mt-1">TERMINAL</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline hover:text-primary-container/80 transition-colors active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined">vpn_key</span>
+<span class="font-label-caps text-label-caps mt-1">KEYS</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline hover:text-primary-container/80 transition-colors active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined">settings_input_component</span>
+<span class="font-label-caps text-label-caps mt-1">SYSTEM</span>
+</a>
+</nav>
+<script>
+        // Simple micro-interaction for the side-nav close when clicking outside
+        window.addEventListener('click', function(e) {
+            const sideNav = document.getElementById('side-nav');
+            if (e.target.classList.contains('fixed') && !sideNav.contains(e.target) && !e.target.closest('header')) {
+                // Not closing on simple background clicks to avoid disruption, 
+                // but adding a hook for specific outside elements if needed
+            }
+        });
+
+        // Simulating some "active" terminal text change
+        const statusPhrases = ["LINK_STABLE", "PACKETS_FLOWING", "BUFFER_CLEARED", "CORE_SYNCED"];
+        let phraseIdx = 0;
+        setInterval(() => {
+            const statusEl = document.querySelector('.tracking-\\[0\\.2em\\]');
+            if(statusEl) {
+                statusEl.textContent = statusPhrases[phraseIdx];
+                phraseIdx = (phraseIdx + 1) % statusPhrases.length;
+            }
+        }, 4000);
+    </script>
+</body></html>
