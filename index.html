@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C43GPT v1.3 | Quantum Core Underground AI Terminal</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Geist:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <style>
+        @keyframes scanline {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100vh); }
+        }
+
+        @keyframes blink {
+            from, to { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        @keyframes alert-blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        :root {
+            --neon-green: #00FF41;
+            --deep-void: #050505;
+        }
+
+        body {
+            background-color: #131313;
+            color: #ebffe2;
+            overflow-x: hidden;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .terminal-grid {
+            background-image: linear-gradient(rgba(0, 59, 0, 0.1) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 59, 0, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 255, 65, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            pointer-events: none;
+            animation: scanline 8s linear infinite;
+        }
+
+        .cursor-blink {
+            animation: blink 1s step-end infinite;
+            display: inline-block;
+            width: 8px;
+            height: 18px;
+            background-color: var(--neon-green);
+            vertical-align: middle;
+            margin-left: 4px;
+        }
+
+        .crt-glow {
+            text-shadow: 0 0 5px rgba(0, 255, 65, 0.7);
+        }
+
+        .terminal-border {
+            border: 1px solid rgba(0, 255, 65, 0.3);
+            transition: border 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .terminal-border:hover {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 8px rgba(0, 255, 65, 0.4);
+        }
+
+        .breach-glow {
+            border: 1px solid #ff0000;
+            box-shadow: 0 0 12px rgba(255, 0, 0, 0.4);
+            animation: alert-blink 0.8s ease-in-out infinite;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #003B00;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--neon-green);
+        }
+
+        .segmented-progress div {
+            height: 100%;
+            width: 8px;
+            background: var(--neon-green);
+            margin-right: 2px;
+        }
+    </style>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-high": "#2a2a2a",
+                        "on-error-container": "#ffdad6",
+                        "on-primary": "#003907",
+                        "on-tertiary": "#003a00",
+                        "primary": "#ebffe2",
+                        "outline-variant": "#3b4b37",
+                        "surface-variant": "#353534",
+                        "surface-container-highest": "#353534",
+                        "on-tertiary-fixed-variant": "#1b5114",
+                        "on-secondary": "#2d3137",
+                        "surface-container": "#201f1f",
+                        "on-primary-fixed": "#002203",
+                        "surface-container-low": "#1c1b1b",
+                        "on-surface": "#e5e2e1",
+                        "on-secondary-fixed": "#181c22",
+                        "on-background": "#e5e2e1",
+                        "primary-fixed-dim": "#00e639",
+                        "on-secondary-fixed-variant": "#43474e",
+                        "on-secondary-container": "#b5b8c1",
+                        "secondary-container": "#454950",
+                        "tertiary-container": "#afed9d",
+                        "tertiary-fixed": "#b5f3a2",
+                        "on-tertiary-fixed": "#002200",
+                        "secondary-fixed": "#dfe2eb",
+                        "primary-container": "#00ff41",
+                        "on-surface-variant": "#b9ccb2",
+                        "error-container": "#93000a",
+                        "inverse-surface": "#e5e2e1",
+                        "on-tertiary-container": "#366d2c",
+                        "secondary": "#c3c6cf",
+                        "inverse-on-surface": "#313030",
+                        "tertiary": "#edffe2",
+                        "background": "#131313",
+                        "on-error": "#690005",
+                        "surface": "#131313",
+                        "primary-fixed": "#72ff70",
+                        "surface-container-lowest": "#0e0e0e",
+                        "on-primary-container": "#007117",
+                        "inverse-primary": "#006e16",
+                        "on-primary-fixed-variant": "#00530e",
+                        "secondary-fixed-dim": "#c3c6cf",
+                        "error": "#ffb4ab",
+                        "surface-bright": "#3a3939",
+                        "outline": "#84967e",
+                        "tertiary-fixed-dim": "#99d688",
+                        "surface-tint": "#00e639",
+                        "surface-dim": "#131313"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "margin-desktop": "40px",
+                        "container-max": "1280px",
+                        "unit": "4px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Space Grotesk"],
+                        "body-md": ["JetBrains Mono"],
+                        "headline-lg": ["Space Grotesk"],
+                        "code-sm": ["JetBrains Mono"],
+                        "headline-md": ["Space Grotesk"],
+                        "label-caps": ["JetBrains Mono"],
+                        "body-lg": ["Space Grotesk"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "headline-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "code-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                        "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="selection:bg-primary-container selection:text-on-primary-container">
+    <div class="scanline"></div>
+    <div class="fixed inset-0 terminal-grid pointer-events-none opacity-20 z-0"></div>
+
+    <!-- NAVIGATION -->
+    <nav class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-desktop h-16 bg-surface/80 backdrop-blur-md border-b border-outline-variant">
+        <div class="flex items-center gap-6">
+            <span class="font-headline-md text-headline-md font-bold tracking-tighter text-primary-container crt-glow">C43GPT</span>
+            <div class="hidden md:flex gap-6">
+                <a href="#terminal" class="text-primary font-bold border-b-2 border-primary pb-1 text-label-caps text-label-caps hover:text-primary-fixed-dim transition-all">TERMINAL</a>
+                <a href="#features" class="text-on-surface-variant font-medium text-label-caps text-label-caps hover:text-primary-fixed-dim transition-all">FEATURES</a>
+                <a href="#docs" class="text-on-surface-variant font-medium text-label-caps text-label-caps hover:text-primary-fixed-dim transition-all">DOCS</a>
+                <a href="#admin" class="text-on-surface-variant font-medium text-label-caps text-label-caps hover:text-primary-fixed-dim transition-all">ADMIN</a>
+            </div>
+        </div>
+        <div class="flex items-center gap-6">
+            <div class="hidden lg:flex items-center gap-4 border-l border-outline-variant pl-6">
+                <div class="flex flex-col items-end">
+                    <span class="font-label-caps text-label-caps text-primary-container">SYSTEM: ONLINE</span>
+                    <span class="font-label-caps text-[10px] text-on-surface-variant">v1.3_QUANTUM_CORE</span>
+                </div>
+                <div class="w-2 h-2 rounded-full bg-primary-container animate-pulse shadow-[0_0_8px_#00FF41]"></div>
+            </div>
+            <button class="bg-primary-container text-on-primary font-label-caps text-label-caps px-6 py-2 hover:scale-105 transition-transform active:scale-95">LOGIN</button>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="relative z-10 pt-24 pb-12">
+        <!-- HERO SECTION -->
+        <section id="terminal" class="min-h-screen flex flex-col justify-center items-center px-margin-desktop py-20 text-center">
+            <div class="max-w-3xl">
+                <div class="mb-6 flex items-center justify-center gap-2">
+                    <span class="w-2 h-2 bg-primary-container rounded-full animate-pulse"></span>
+                    <span class="font-label-caps text-label-caps tracking-[0.2em] text-on-surface-variant">SYSTEM_INITIALIZED</span>
+                </div>
+                <h1 class="font-headline-lg text-headline-lg text-primary mb-4">
+                    C43GPT v1.3<br>Quantum Core Underground AI Terminal
+                    <span class="cursor-blink"></span>
+                </h1>
+                <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mx-auto mb-8 leading-relaxed">
+                    High-fidelity, matrix-inspired AI interface designed for "underground" high-performance interaction. 
+                    Featuring quantum core model architecture, full administrative suite, mobile-optimized controls, and integrated security monitoring.
+                </p>
+                <div class="flex gap-4 justify-center flex-wrap">
+                    <button class="bg-primary-container text-on-primary font-label-caps text-label-caps px-8 py-3 hover:shadow-[0_0_15px_rgba(0,255,65,0.3)] transition-all active:scale-95">
+                        START_TERMINAL
+                    </button>
+                    <button class="border border-primary-container text-primary-container font-label-caps text-label-caps px-8 py-3 hover:bg-primary-container hover:text-on-primary transition-all active:scale-95">
+                        READ_DOCS
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURES SECTION -->
+        <section id="features" class="px-margin-desktop py-20 bg-surface-container-low/50">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="font-headline-lg text-headline-lg text-primary mb-12 text-center">CORE_FEATURES</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Feature 1 -->
+                    <div class="terminal-border bg-surface-container-lowest p-6 group hover:bg-surface-container-low transition-colors">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="material-symbols-outlined text-primary-container text-3xl">terminal</span>
+                            <h3 class="font-headline-md text-headline-md text-primary">AI_TERMINAL</h3>
+                        </div>
+                        <p class="font-body-md text-body-md text-on-surface-variant mb-4">
+                            Interactive AI terminal interface for seamless command execution and real-time data analysis with matrix-inspired aesthetics.
+                        </p>
+                        <span class="text-label-caps text-label-caps text-primary/60">→ EXPLORE_INTERFACE</span>
+                    </div>
+
+                    <!-- Feature 2 -->
+                    <div class="terminal-border bg-surface-container-lowest p-6 group hover:bg-surface-container-low transition-colors">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="material-symbols-outlined text-primary-container text-3xl">vpn_key</span>
+                            <h3 class="font-headline-md text-headline-md text-primary">KEY_VAULT</h3>
+                        </div>
+                        <p class="font-body-md text-body-md text-on-surface-variant mb-4">
+                            Military-grade encryption with RSA-4096 and AES-256. Complete license key management system with mobile optimization.
+                        </p>
+                        <span class="text-label-caps text-label-caps text-primary/60">→ GENERATE_KEYS</span>
+                    </div>
+
+                    <!-- Feature 3 -->
+                    <div class="terminal-border bg-surface-container-lowest p-6 group hover:bg-surface-container-low transition-colors">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="material-symbols-outlined text-primary-container text-3xl">shield</span>
+                            <h3 class="font-headline-md text-headline-md text-primary">ADMIN_SUITE</h3>
+                        </div>
+                        <p class="font-body-md text-body-md text-on-surface-variant mb-4">
+                            Real-time system monitoring, node population analytics, and comprehensive security audit logs with breach detection.
+                        </p>
+                        <span class="text-label-caps text-label-caps text-primary/60">→ ACCESS_DASHBOARD</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SYSTEM ARCHITECTURE -->
+        <section class="px-margin-desktop py-20">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="font-headline-lg text-headline-lg text-primary mb-12 text-center">SYSTEM_ARCHITECTURE</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-surface-container border border-outline-variant/30 p-6">
+                        <h3 class="font-headline-md text-headline-md text-primary mb-4">TERMINAL_INTERFACE</h3>
+                        <p class="font-code-sm text-code-sm text-on-surface-variant">
+                            Primary interaction layer for end-users. Desktop and mobile optimized with real-time command processing.
+                        </p>
+                        <div class="mt-4 p-3 bg-surface-container-lowest border border-primary/20">
+                            <p class="font-label-caps text-label-caps text-primary text-xs">terminal.html</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface-container border border-outline-variant/30 p-6">
+                        <h3 class="font-headline-md text-headline-md text-primary mb-4">ACCESS_MANAGEMENT</h3>
+                        <p class="font-code-sm text-code-sm text-on-surface-variant">
+                            Secure landing and login portals. Multi-factor authentication with encrypted session handling.
+                        </p>
+                        <div class="mt-4 p-3 bg-surface-container-lowest border border-primary/20">
+                            <p class="font-label-caps text-label-caps text-primary text-xs">login.html | auth.js</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface-container border border-outline-variant/30 p-6">
+                        <h3 class="font-headline-md text-headline-md text-primary mb-4">ADMIN_DASHBOARD</h3>
+                        <p class="font-code-sm text-code-sm text-on-surface-variant">
+                            Comprehensive system health monitoring, node management, and license administration interface.
+                        </p>
+                        <div class="mt-4 p-3 bg-surface-container-lowest border border-primary/20">
+                            <p class="font-label-caps text-label-caps text-primary text-xs">admin_dashboard.html</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TECH STACK -->
+        <section class="px-margin-desktop py-20 bg-surface-container-low/50">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="font-headline-lg text-headline-lg text-primary mb-12 text-center">TECH_STACK</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="terminal-border bg-surface-container-lowest p-6">
+                        <h3 class="font-headline-md text-headline-md text-primary mb-4">FRONTEND</h3>
+                        <ul class="space-y-3 font-code-sm text-code-sm">
+                            <li class="flex items-center gap-3">
+                                <span class="text-primary">→</span>
+                                <span>HTML5, CSS3 (Tailwind CSS framework)</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span class="text-primary">→</span>
+                                <span>JavaScript (vanilla + micro-interactions)</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span class="text-primary">→</span>
+                                <span>Material Symbols for iconography</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span class="text-primary">→</span>
+                                <span>Space Grotesk & JetBrains Mono fonts</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="terminal-border bg-surface-container-lowest p-6">
+                        <h3 class="font-headline-md text-headline-md text-primary mb-4">DESIGN_SYSTEM</h3>
+                        <ul class="space-y-3 font-code-sm text-code-sm">
+                            <li class="flex items-center gap-3">
+                                <span class="text-primary">→</span>
+                                <span>C43GPT High-Tech Underworld Design</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span class="text-primary">→</span>
+                                <span>Dark Mode with Matrix-green accents (#00ff41)</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span class="text-primary">→</span>
+                                <span>CRT-style scanlines & glassmorphism</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span class="text-primary">→</span>
+                                <span>Mobile-first responsive approach</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- API ENDPOINTS -->
+        <section id="docs" class="px-margin-desktop py-20">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="font-headline-lg text-headline-lg text-primary mb-12 text-center">API_ENDPOINTS</h2>
+                <div class="terminal-border bg-surface-container-lowest p-8">
+                    <div class="mb-8">
+                        <h3 class="font-headline-md text-headline-md text-primary mb-4">AUTHENTICATION</h3>
+                        <div class="bg-black/40 border border-primary/20 p-4 font-code-sm text-code-sm overflow-x-auto">
+                            <code class="text-primary">
+                                curl -X POST https://api.c43gpt.io/v1/auth \<br/>
+                                &nbsp;&nbsp;-H "Content-Type: application/json" \<br/>
+                                &nbsp;&nbsp;-d '{<br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;"user_id": "ROOT_USER",<br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;"access_key": "CORE_ALPHA_43_TOKEN"<br/>
+                                &nbsp;&nbsp;}'
+                            </code>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <h3 class="font-headline-md text-headline-md text-primary mb-4">PRIMARY QUERY ENDPOINT</h3>
+                        <div class="bg-black/40 border border-primary/20 p-4 font-code-sm text-code-sm overflow-x-auto">
+                            <code class="text-primary">
+                                POST /v1/query<br/>
+                                <br/>
+                                Parameters:<br/>
+                                &nbsp;&nbsp;• prompt (string, required) - Target query string<br/>
+                                &nbsp;&nbsp;• model (string) - "alpha-v3" | "void-ops"<br/>
+                                &nbsp;&nbsp;• stream (boolean) - Enable response streaming
+                            </code>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="font-headline-md text-headline-md text-primary mb-4">RESPONSE EXAMPLE</h3>
+                        <div class="bg-black/40 border border-primary/20 p-4 font-code-sm text-code-sm overflow-x-auto">
+                            <code class="text-secondary">
+                                {<br/>
+                                &nbsp;&nbsp;"id": "q_4382x",<br/>
+                                &nbsp;&nbsp;"object": "chat.completion",<br/>
+                                &nbsp;&nbsp;"created": 1709212800,<br/>
+                                &nbsp;&nbsp;"data": "Neural Link Established...",<br/>
+                                &nbsp;&nbsp;"model": "alpha-v3",<br/>
+                                &nbsp;&nbsp;"usage": {<br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;"prompt_tokens": 42,<br/>
+                                &nbsp;&nbsp;&nbsp;&nbsp;"completion_tokens": 128<br/>
+                                &nbsp;&nbsp;}<br/>
+                                }
+                            </code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECURITY SECTION -->
+        <section class="px-margin-desktop py-20 bg-surface-container-low/50">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="font-headline-lg text-headline-lg text-primary mb-12 text-center">SECURITY_PROTOCOLS</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="terminal-border bg-surface-container-lowest p-6">
+                        <h3 class="font-headline-md text-headline-md text-primary mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined">lock</span>
+                            ENCRYPTION
+                        </h3>
+                        <ul class="space-y-3 font-code-sm text-code-sm text-on-surface-variant">
+                            <li>✓ RSA-4096 for key exchange</li>
+                            <li>✓ AES-256 for data transmission</li>
+                            <li>✓ SHA-256 hashing for integrity</li>
+                            <li>✓ TLS 1.3 for transport security</li>
+                        </ul>
+                    </div>
+
+                    <div class="terminal-border bg-surface-container-lowest p-6">
+                        <h3 class="font-headline-md text-headline-md text-primary mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined">security</span>
+                            MONITORING
+                        </h3>
+                        <ul class="space-y-3 font-code-sm text-code-sm text-on-surface-variant">
+                            <li>✓ Real-time breach detection</li>
+                            <li>✓ IP actor tracking and logging</li>
+                            <li>✓ Automated threat response</li>
+                            <li>✓ Security audit trails</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DEPLOYMENT SECTION -->
+        <section class="px-margin-desktop py-20">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="font-headline-lg text-headline-lg text-primary mb-12 text-center">DEPLOYMENT</h2>
+                <div class="terminal-border bg-surface-container-lowest p-8">
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="font-headline-md text-headline-md text-primary mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 bg-primary-container rounded-full"></span>
+                                STATIC_HOSTING
+                            </h3>
+                            <p class="font-code-sm text-code-sm text-on-surface-variant mb-3">
+                                Upload exported HTML/CSS files to providers like Vercel, Netlify, or GitHub Pages.
+                            </p>
+                        </div>
+
+                        <div>
+                            <h3 class="font-headline-md text-headline-md text-primary mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 bg-primary-container rounded-full"></span>
+                                BACKEND_INTEGRATION
+                            </h3>
+                            <p class="font-code-sm text-code-sm text-on-surface-variant mb-3">
+                                Connect terminal input fields (#terminal-input) to your AI API endpoint for command processing.
+                            </p>
+                        </div>
+
+                        <div>
+                            <h3 class="font-headline-md text-headline-md text-primary mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 bg-primary-container rounded-full"></span>
+                                ENVIRONMENT_VARIABLES
+                            </h3>
+                            <div class="bg-black/40 border border-primary/20 p-4 font-code-sm text-code-sm">
+                                <p class="text-primary mb-2">API_KEY=your_gpt_access_key</p>
+                                <p class="text-primary mb-2">SECURE_LEVEL=OMEGA</p>
+                                <p class="text-primary">BASE_URL=https://api.c43gpt.io</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADMIN SECTION -->
+        <section id="admin" class="px-margin-desktop py-20 bg-surface-container-low/50">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="font-headline-lg text-headline-lg text-primary mb-12 text-center">ADMIN_CONTROL_SUITE</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="terminal-border bg-surface-container-lowest p-6">
+                        <h3 class="font-headline-md text-headline-md text-primary mb-4">USER_MANAGEMENT</h3>
+                        <div class="space-y-3 font-code-sm text-code-sm text-on-surface-variant">
+                            <p>• View active user sessions</p>
+                            <p>• Monitor user access patterns</p>
+                            <p>• Revoke/restore access keys</p>
+                            <p>• Assign permission levels</p>
+                        </div>
+                        <button class="mt-6 w-full bg-primary-container text-on-primary py-2 text-label-caps font-label-caps hover:shadow-[0_0_8px_#00FF41] transition-all">
+                            USERS_PORTAL
+                        </button>
+                    </div>
+
+                    <div class="terminal-border bg-surface-container-lowest p-6">
+                        <h3 class="font-headline-md text-headline-md text-primary mb-4">LICENSE_MANAGEMENT</h3>
+                        <div class="space-y-3 font-code-sm text-code-sm text-on-surface-variant">
+                            <p>• Generate license keys</p>
+                            <p>• Manage key expiration</p>
+                            <p>• Track usage analytics</p>
+                            <p>• Create promo codes</p>
+                        </div>
+                        <button class="mt-6 w-full bg-primary-container text-on-primary py-2 text-label-caps font-label-caps hover:shadow-[0_0_8px_#00FF41] transition-all">
+                            KEY_GENERATOR
+                        </button>
+                    </div>
+
+                    <div class="terminal-border bg-surface-container-lowest p-6">
+                        <h3 class="font-headline-md text-headline-md text-primary mb-4">SYSTEM_HEALTH</h3>
+                        <div class="space-y-3 font-code-sm text-code-sm text-on-surface-variant">
+                            <p>• Real-time uptime monitoring</p>
+                            <p>• Error rate tracking</p>
+                            <p>• Node population analytics</p>
+                            <p>• Performance metrics</p>
+                        </div>
+                        <button class="mt-6 w-full bg-primary-container text-on-primary py-2 text-label-caps font-label-caps hover:shadow-[0_0_8px_#00FF41] transition-all">
+                            HEALTH_DASHBOARD
+                        </button>
+                    </div>
+
+                    <div class="terminal-border bg-surface-container-lowest p-6">
+                        <h3 class="font-headline-md text-headline-md text-primary mb-4">SECURITY_AUDIT</h3>
+                        <div class="space-y-3 font-code-sm text-code-sm text-on-surface-variant">
+                            <p>• View breach detection logs</p>
+                            <p>• IP threat tracking</p>
+                            <p>• Access attempt history</p>
+                            <p>• Automated alerts</p>
+                        </div>
+                        <button class="mt-6 w-full bg-primary-container text-on-primary py-2 text-label-caps font-label-caps hover:shadow-[0_0_8px_#00FF41] transition-all">
+                            SECURITY_LOG
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT SECTION -->
+        <section class="px-margin-desktop py-20">
+            <div class="max-w-2xl mx-auto text-center">
+                <h2 class="font-headline-lg text-headline-lg text-primary mb-8">READY_TO_ACCESS?</h2>
+                <p class="font-body-md text-body-md text-on-surface-variant mb-8">
+                    Join the underground network of high-performance AI users. Get instant access to the Quantum Core system.
+                </p>
+                <div class="flex gap-4 justify-center flex-wrap">
+                    <button class="bg-primary-container text-on-primary font-label-caps text-label-caps px-8 py-3 hover:shadow-[0_0_15px_rgba(0,255,65,0.3)] transition-all active:scale-95">
+                        START_NOW
+                    </button>
+                    <a href="https://t.me/C43TEAM1" target="_blank" class="flex items-center gap-2 border border-primary-container text-primary-container font-label-caps text-label-caps px-8 py-3 hover:bg-primary-container hover:text-on-primary transition-all">
+                        <span class="material-symbols-outlined text-lg">send</span>
+                        TELEGRAM_SUPPORT
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-outline-variant px-margin-desktop py-12 bg-surface-container-lowest">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
+                <div>
+                    <h3 class="font-headline-md text-headline-md text-primary mb-4">C43GPT</h3>
+                    <p class="font-code-sm text-code-sm text-on-surface-variant">
+                        Quantum Core Underground AI Terminal v1.3. High-performance AI interface for advanced users.
+                    </p>
+                </div>
+                <div>
+                    <h3 class="font-headline-md text-headline-md text-primary mb-4">QUICK_LINKS</h3>
+                    <ul class="space-y-2 font-code-sm text-code-sm text-on-surface-variant">
+                        <li><a href="#terminal" class="hover:text-primary transition-colors">Terminal</a></li>
+                        <li><a href="#features" class="hover:text-primary transition-colors">Features</a></li>
+                        <li><a href="#docs" class="hover:text-primary transition-colors">Documentation</a></li>
+                        <li><a href="#admin" class="hover:text-primary transition-colors">Admin</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-headline-md text-headline-md text-primary mb-4">SUPPORT</h3>
+                    <ul class="space-y-2 font-code-sm text-code-sm text-on-surface-variant">
+                        <li><a href="mailto:shreyashc4433@gmail.com" class="hover:text-primary transition-colors">Email Support</a></li>
+                        <li><a href="https://t.me/C43TEAM1" target="_blank" class="hover:text-primary transition-colors">Telegram</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">API Docs</a></li>
+                        <li><a href="#" class="hover:text-primary transition-colors">Status Page</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-outline-variant/30 pt-8 flex justify-between items-center">
+                <p class="font-label-caps text-label-caps text-on-surface-variant">© 2024 C43GPT_UNDERGROUND_SYSTEMS. ALL_RIGHTS_RESERVED.</p>
+                <p class="font-code-sm text-code-sm text-on-surface-variant">Build: v1.3.0_STABLE</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Micro-interaction: subtle flicker
+        setInterval(() => {
+            if (Math.random() > 0.98) {
+                document.body.style.opacity = '0.9';
+                setTimeout(() => { document.body.style.opacity = '1'; }, 50);
+            }
+        }, 1000);
+
+        // Terminal animation
+        window.addEventListener('load', () => {
+            const cursor = document.querySelector('.cursor-blink');
+            if (cursor) {
+                cursor.style.animation = 'blink 1s step-end infinite';
+            }
+        });
+    </script>
+</body>
+</html>
